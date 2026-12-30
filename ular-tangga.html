@@ -21,6 +21,9 @@ h1{font-size:22px;margin:1px;position:relative;z-index:1;line-height:1.15;
 #btnKembali{position:fixed;top:6px;left:6px;z-index:20;font-size:14px;font-weight:bold;border:none;border-radius:22px;
  padding:8px 16px;min-height:40px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#ff9100,#ff3d00);
  box-shadow:0 4px 10px rgba(0,0,0,.3)}
+#infoAkun{position:fixed;top:6px;right:6px;z-index:20;font-size:13px;font-weight:bold;border-radius:22px;
+ padding:9px 14px;color:#5b3410;background:rgba(255,255,255,.92);
+ box-shadow:0 4px 10px rgba(0,0,0,.25)}
 #layout{display:flex;flex-direction:column;gap:4px;align-items:center;position:relative;z-index:1;width:100%}
 #wrap{position:relative;width:min(98vw,calc(100dvh - 118px));min-width:280px;container-type:inline-size}
 #board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;padding:8px;border-radius:20px;
@@ -98,6 +101,7 @@ h1{font-size:22px;margin:1px;position:relative;z-index:1;line-height:1.15;
 <span class="hiasan" style="right:4%;bottom:8%;font-size:38px;animation-delay:.4s">⭐</span>
 
 <button id="btnKembali" onclick="kembali()">⬅ Kembali</button>
+<div id="infoAkun">👋 Pengunjung</div>
 <h1>🐍 Ular Tangga Edukatif 🪜</h1>
 <div id="layout">
 <div id="wrap"><div id="board"></div><svg id="gambar" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></div>
@@ -239,6 +243,21 @@ let modeSekolahAktif=false,sudahJalan=false,jalanSejak=0,tugasKe=0;
 const tidur=ms=>new Promise(r=>setTimeout(r,ms));
 const $=id=>document.getElementById(id);
 
+/* ===== SINKRON INDEX: akun & koin Kai, aturan tidak diubah ===== */
+let namaAkun='';
+function sinkronIndex(){
+  try{
+    let a=JSON.parse(localStorage.getItem('akunKaiMasuk')||sessionStorage.getItem('akunKaiMasuk')||'null');
+    if(a&&a.nama){
+      namaAkun=String(a.nama).trim().slice(0,14);
+      $('infoAkun').textContent='👤 '+namaAkun+' • 🪙 '+Number(localStorage.getItem('koinKai')||0)+' Kai';
+    }else{
+      namaAkun='';
+      $('infoAkun').textContent='👋 Pengunjung';
+    }
+  }catch(e){namaAkun='';}
+}
+
 /* ===== SETTING SEPERTI LUDO: KEMBALI, MODE SEKOLAH, SIMPAN OTOMATIS ===== */
 function bolehUlang(){
   if(!sudahJalan||selesai)return true;
@@ -248,11 +267,11 @@ function kembali(){
   if($('popup').style.display==='flex'){msg('Selesaikan tugasnya dulu ya ⭐');return;}
   if(modeSekolahAktif){modeSekolah();return;}
   if(sudahJalan&&!selesai){
-    if(confirm('Kembali ke menu awal? Permainan yang sedang jalan akan diulang dari awal.')){
-      sudahJalan=false;mulai();
+    if(confirm('Kembali ke menu awal? Posisi permainan tersimpan, nanti bisa dilanjutkan.')){
+      simpanPosisi();location.href='index.html';
     }return;
   }
-  msg('Sudah di menu awal. Klik Kocok Dadu untuk mulai');
+  location.href='index.html';
 }
 history.pushState(null,'',location.href);
 window.addEventListener('popstate',()=>{
@@ -290,6 +309,7 @@ function muatPosisi(){
     let s=JSON.parse(localStorage.getItem('ularTanggaPosisi')||'null');
     if(!s||!s.sudahJalan||s.selesai||!s.pemain||!s.pemain.length)return false;
     jumlah=s.jumlah;pemain=s.pemain;giliran=s.giliran;
+    if(namaAkun&&pemain[0])pemain[0].nama=namaAkun;
     modeSekolahAktif=s.modeSekolahAktif;sudahJalan=true;selesai=false;jalan=false;
     document.querySelectorAll('#pilihJumlah button').forEach((b,i)=>
       b.classList.toggle('aktif',i===jumlah-1));
@@ -560,7 +580,7 @@ function mulai(dariTombol){
   localStorage.removeItem('ularTanggaPosisi');
   let fotoLama=pemain.map(p=>p.foto),total=jumlah===1?2:jumlah;
   pemain=[];
-  for(let i=0;i<total;i++)pemain.push({nama:(jumlah===1&&i===1)?'Komputer':'Pemain '+(i+1),hewan:hewan[i],foto:fotoLama[i]||null,pos:0,komputer:(jumlah===1&&i===1)});
+  for(let i=0;i<total;i++)pemain.push({nama:(jumlah===1&&i===1)?'Komputer':(i===0&&namaAkun)?namaAkun:'Pemain '+(i+1),hewan:hewan[i],foto:fotoLama[i]||null,pos:0,komputer:(jumlah===1&&i===1)});
   giliran=0;jalan=false;selesai=false;sudahJalan=false;
   document.getElementById('btnDadu').disabled=false;
   msg('Giliran '+pemain[0].hewan+' '+pemain[0].nama);
@@ -637,6 +657,7 @@ async function kocok(){
     gambarSemua();
   }
 }
+sinkronIndex();
 buatPapan();buatDadu();
 if(!muatPosisi())mulai();
 </script>
