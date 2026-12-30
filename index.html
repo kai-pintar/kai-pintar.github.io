@@ -57,6 +57,12 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
 .k4{background:linear-gradient(135deg,#a855f7,#ec4899);animation-delay:-4.5s}
 .k5{background:linear-gradient(135deg,#eab308,#f97316);animation-delay:-6s}
 .k6{background:linear-gradient(135deg,#14b8a6,#0284c7);animation-delay:-7.5s}
+#bermain{background:linear-gradient(135deg,#fde68a,#f9a8d4,#93c5fd,#86efac);background-size:400% 400%;animation:latarBunglon 14s ease infinite}
+#bermain h2{font-size:34px;text-align:center;color:#ea580c;text-shadow:2px 2px #fff;margin:12px 0 4px}
+.tombolGame{display:block;width:100%;margin:16px 0;padding:24px 10px;border:4px solid #fff;border-radius:26px;color:#fff;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.2);text-shadow:1px 1px 2px rgba(0,0,0,.35);background:linear-gradient(135deg,#3b82f6,#a855f7);animation:bunglon 9s linear infinite}
+.tombolGame .ikon{display:block;font-size:56px;margin-bottom:6px;animation:melayang 2.4s ease-in-out infinite}
+.tombolGame small{display:block;font-size:14px;font-weight:normal;margin-top:4px}
+.kotakKoin{background:rgba(255,255,255,.92);border-radius:18px;padding:14px 16px;line-height:1.6;font-weight:bold;color:#075985}
 </style>
 </head>
 <body>
@@ -149,7 +155,9 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
   </div>
 
   <div class="halaman" id="belajar"><button class="kembali" onclick="tutup()">← Kembali</button><h2>🌈 Belajar 🦎</h2><p class="subBelajar">Pilih kelasmu, ayo belajar sambil bermain! 🎉</p><div class="gridKelas"><button class="kartuKelas k1" onclick="location.href='kelas-1.html'"><span class="ikon">🐣</span>Kelas 1<small>Baru mulai, ayo!</small></button><button class="kartuKelas k2" onclick="location.href='kelas-2.html'"><span class="ikon">🐰</span>Kelas 2<small>Makin pintar!</small></button><button class="kartuKelas k3" onclick="location.href='kelas-3.html'"><span class="ikon">🦊</span>Kelas 3<small>Hebat sekali!</small></button><button class="kartuKelas k4" onclick="location.href='kelas-4.html'"><span class="ikon">🦁</span>Kelas 4<small>Berani dan cerdas!</small></button><button class="kartuKelas k5" onclick="location.href='kelas-5.html'"><span class="ikon">🦉</span>Kelas 5<small>Burung hantu pintar!</small></button><button class="kartuKelas k6" onclick="location.href='kelas-6.html'"><span class="ikon">🚀</span>Kelas 6<small>Siap terbang tinggi!</small></button></div></div>
-  <div class="halaman" id="bermain"><h2>🎮 Bermain</h2><p>Kuis & Game di sini, Pak.</p><button class="paket" onclick="tambahKoin(10)">Jawab Benar +10 Koin</button><button class="kembali" onclick="tutup()">← Kembali</button></div>
+
+  <div class="halaman" id="bermain"><button class="kembali" onclick="tutup()">← Kembali</button><h2>🎮 Kuis & Game 🦎</h2><p class="subBelajar">Main sambil belajar, jawab soal, kumpulkan koin game! 🎉</p><button class="tombolGame" onclick="location.href='ludo.html'"><span class="ikon">🎲</span>Ludo Edukatif<small>Belum punya akun tetap bisa main</small></button><div class="kotakKoin">🪙 Koin beranda Pian: <span id="koinDiBermain">0</span><br>Di dalam Ludo tekan 👤 Akun, koin beranda bisa ditukar jadi koin game.<br>1 koin beranda = 10 koin game.<br>Koin game tidak bisa ditukar balik jadi koin beranda.</div></div>
+
   <div class="halaman" id="cerita"><h2>🐢 Cerita</h2><p>Dengarkan Yuk! Cerita di sini, Pak.</p><button class="kembali" onclick="tutup()">← Kembali</button></div>
   <div class="halaman" id="peringkat"><h2>🏆 Peringkat</h2><p>Peringkat di sini, Pak.</p><button class="kembali" onclick="tutup()">← Kembali</button></div>
   <div class="halaman" id="koleksi"><h2>📖 Koleksi</h2><p>Koleksi stiker dan buku di sini, Pak.</p><button class="kembali" onclick="tutup()">← Kembali</button></div>
@@ -167,9 +175,9 @@ let koin = Number(localStorage.getItem('koinKai') || 0);
 let fotoData = '';
 let caraKonfirmasi = 'wa';
 let caraLupa = 'wa';
-function tampilKoin(){ document.getElementById('jumlahKoin').textContent = koin; }
+function tampilKoin(){ document.getElementById('jumlahKoin').textContent = koin; let b=document.getElementById('koinDiBermain'); if(b)b.textContent=koin; }
 function tambahKoin(n){ koin += n; localStorage.setItem('koinKai', koin); tampilKoin(); alert('Koin bertambah +' + n); }
-function buka(id){ tutup(); document.getElementById(id).style.display='block'; }
+function buka(id){ koin = Number(localStorage.getItem('koinKai') || 0); tampilKoin(); tutup(); document.getElementById(id).style.display='block'; }
 function tutup(){ document.querySelectorAll('.halaman').forEach(h=>h.style.display='none'); }
 function bukaProfil(){ if(akunMasuk()) buka('akun'); else buka('masukAkun'); }
 function bayar(n,harga){ alert('QRIS ' + harga + ' untuk ' + n + ' koin.\nNanti QRIS Pian dipasang di sini, Pak.'); }
