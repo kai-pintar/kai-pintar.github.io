@@ -271,14 +271,13 @@ function kembali(){
   if($('popup').style.display==='flex'){msg('Jawab soalnya dulu ya ⭐');return;}
   if(modeSekolahAktif){modeSekolah();return;}
   if(sudahBayar&&!selesai){
-    if(confirm('Kembali ke menu awal? Permainan yang sedang jalan akan diulang dari awal.')){
-      sudahBayar=false;mulai();
+    if(confirm('Kembali ke beranda? Permainan yang sedang jalan akan diulang dari awal.')){
+      location.href='index.html';
     }
     return;
   }
-  msg('Sudah di menu awal. Klik MAIN untuk mulai');
+  location.href='index.html';
 }
-/* Tombol kembali bawaan HP menutup panel dulu, tidak langsung keluar */
 history.pushState(null,'',location.href);
 window.addEventListener('popstate',()=>{
   history.pushState(null,'',location.href);
@@ -424,8 +423,7 @@ function bentukPion(i,jenis){
   }
   return '<svg viewBox="0 0 60 84">'+alas+kepala+'</svg>';
 }
-
-/* ===== MODE SEKOLAH ===== */
+ /* ===== MODE SEKOLAH ===== */
 function modeSekolah(){
   if(!bolehUlang())return;
   modeSekolahAktif=!modeSekolahAktif;
@@ -472,12 +470,28 @@ function daftar(){
 function topup(i){db.akun[i].topup+=10;simpan();}
 function tukar(i){let a=db.akun[i];if(a.topup<1)return alert('Koin top up habis, top up dulu');
   a.topup--;a.game+=100;simpan();}
+/* ===== SINKRON KOIN BERANDA =====
+   Koin beranda (koinKai di index) bisa ditukar jadi koin game.
+   1 koin beranda = 10 koin game. Tidak bisa ditukar balik. */
+function tukarBeranda(i){
+  let saldo=Number(localStorage.getItem('koinKai')||0);
+  if(saldo<1)return alert('Koin beranda habis. Top up dulu di beranda Kai Pintar.');
+  let jml=Math.floor(Number(prompt('Koin beranda Pian: '+saldo+' 🪙\n1 koin beranda = 10 koin game\nKoin game tidak bisa ditukar balik jadi koin beranda.\n\nMau tukar berapa koin beranda?',10)));
+  if(!jml||jml<1)return;
+  if(jml>saldo)return alert('Koin beranda Pian cuma '+saldo);
+  localStorage.setItem('koinKai',saldo-jml);
+  db.akun[i].game+=jml*10;
+  simpan();
+  alert('Berhasil! '+jml+' koin beranda jadi '+(jml*10)+' koin game 🪙\nSisa koin beranda: '+(saldo-jml));
+}
 function gambarPanel(){
   $('daftarAkun').innerHTML=db.akun.map((a,i)=>'<div class="akun">'
     +(a.foto?'<img src="'+a.foto+'">':'<div style="font-size:42px">👤</div>')
     +'<br><b>'+a.nama+' ⭐</b><br>💎 '+a.topup+' | 🪙 '+a.game+'<br>'
     +'<button onclick="topup('+i+')">Top Up +10 💎</button>'
-    +'<button onclick="tukar('+i+')">Tukar 1 💎 = 100 🪙</button></div>').join('')
+    +'<button onclick="tukar('+i+')">Tukar 1 💎 = 100 🪙</button>'
+    +'<br>Koin beranda: <b>'+Number(localStorage.getItem('koinKai')||0)+' 🪙</b><br>'
+    +'<button onclick="tukarBeranda('+i+')">Tukar Koin Beranda = Koin Game</button></div>').join('')
     ||'Belum ada akun, tidak apa apa, tetap bisa main sebagai Anonim.';
   $('pilihAkun').innerHTML=[0,1,2,3].map(i=>'Pemain '+(i+1)
     +' <select onchange="gantiAkun('+i+',this.value)">'
