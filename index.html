@@ -64,6 +64,15 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
 .tombolGame.ular{background:linear-gradient(135deg,#a855f7,#ec4899);animation-delay:-2s}
 .tombolGame .ikon{display:block;font-size:56px;margin-bottom:6px;animation:melayang 2.4s ease-in-out infinite}
 .tombolGame small{display:block;font-size:14px;font-weight:normal;margin-top:4px}
+#cerita{background:linear-gradient(135deg,#fef3c7,#fde68a,#fbcfe8,#bfdbfe);background-size:400% 400%;animation:latarBunglon 14s ease infinite}
+#cerita h2{font-size:34px;text-align:center;color:#ea580c;text-shadow:2px 2px #fff;margin:12px 0 4px}
+.tombolCerita{display:block;width:100%;margin:16px 0;padding:24px 10px;border:4px solid #fff;border-radius:26px;color:#fff;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.2);text-shadow:1px 1px 2px rgba(0,0,0,.35);background:linear-gradient(135deg,#f59e0b,#ef4444);animation:bunglon 9s linear infinite}
+.tombolCerita .ikon{display:block;font-size:56px;margin-bottom:6px;animation:melayang 2.4s ease-in-out infinite}
+.tombolCerita small{display:block;font-size:14px;font-weight:normal;margin-top:4px}
+#isiCerita{display:none;background:rgba(255,255,255,.95);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#isiCerita h3{text-align:center;color:#ea580c;font-size:24px;margin:2px 0 12px}
+#suaraCerita{width:100%}
+#teksCerita{white-space:pre-wrap;font-size:18px;line-height:1.75;color:#333;margin-top:14px}
 </style>
 </head>
 <body>
@@ -159,7 +168,7 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
 
   <div class="halaman" id="bermain"><button class="kembali" onclick="tutup()">← Kembali</button><h2>🎮 Kuis & Game 🦎</h2><p class="subBelajar">Main sambil belajar, jawab soal, kumpulkan koin game! 🎉</p><button class="tombolGame" onclick="location.href='ludo-edukatif.html'"><span class="ikon">🎲</span>Ludo Edukatif<small>Belum punya akun tetap bisa main</small></button><button class="tombolGame sawah" onclick="bukaSawah()"><span class="ikon">🌱</span>Sawah Kai<small>Belum punya akun tetap bisa main</small></button><button class="tombolGame ular" onclick="location.href='ular-tangga.html'"><span class="ikon">🐍</span>Ular Tangga<small>Belum punya akun tetap bisa main</small></button></div>
 
-  <div class="halaman" id="cerita"><h2>🐢 Cerita</h2><p>Dengarkan Yuk! Cerita di sini, Pak.</p><button class="kembali" onclick="tutup()">← Kembali</button></div>
+  <div class="halaman" id="cerita"><button class="kembali" onclick="tutupCerita()">← Kembali</button><h2>🐢 Cerita 🦎</h2><p class="subBelajar">Dengarkan yuk, sambil membaca ceritanya! 🎧</p><button class="tombolCerita" onclick="bukaCerita('Palui 1','palui-1.mp3','palui-1.txt')"><span class="ikon">📖</span>Palui 1<small>Tekan untuk dengar dan baca</small></button><div id="isiCerita"><h3 id="judulCerita"></h3><audio id="suaraCerita" controls></audio><div id="teksCerita">Memuat cerita...</div></div></div>
   <div class="halaman" id="peringkat"><h2>🏆 Peringkat</h2><p>Peringkat di sini, Pak.</p><button class="kembali" onclick="tutup()">← Kembali</button></div>
   <div class="halaman" id="koleksi"><h2>📖 Koleksi</h2><p>Koleksi stiker dan buku di sini, Pak.</p><button class="kembali" onclick="tutup()">← Kembali</button></div>
 
@@ -202,6 +211,23 @@ function bukaSawah(){
 }
 function buka(id){ sinkronDariSawah(); koin = Number(localStorage.getItem('koinKai') || 0); tampilKoin(); tutup(); document.getElementById(id).style.display='block'; }
 function tutup(){ document.querySelectorAll('.halaman').forEach(h=>h.style.display='none'); }
+function bukaCerita(judul, suara, teks){
+  document.getElementById('judulCerita').textContent = judul;
+  let a = document.getElementById('suaraCerita');
+  a.src = suara;
+  let t = document.getElementById('teksCerita');
+  t.textContent = 'Memuat cerita...';
+  document.getElementById('isiCerita').style.display = 'block';
+  document.getElementById('isiCerita').scrollIntoView({behavior:'smooth'});
+  fetch(teks).then(r=>r.text()).then(x=>{ t.textContent = x; })
+    .catch(()=>{ t.textContent = 'Teks cerita belum bisa dimuat.'; });
+}
+function tutupCerita(){
+  let a = document.getElementById('suaraCerita');
+  a.pause(); a.removeAttribute('src'); a.load();
+  document.getElementById('isiCerita').style.display = 'none';
+  tutup();
+}
 function bukaProfil(){ if(akunMasuk()) buka('akun'); else buka('masukAkun'); }
 function bayar(n,harga){ alert('QRIS ' + harga + ' untuk ' + n + ' koin.\nNanti QRIS Pian dipasang di sini, Pak.'); }
 function pilihKonfirmasi(cara){
