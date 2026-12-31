@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Congklak Kai Pintar</title>
+<style>
+body{font-family:'Comic Sans MS',Arial;text-align:center;background:linear-gradient(#7ed6ff,#c8f7c5);margin:0;color:#5b3410;overflow-x:hidden}
+h1{color:#ff6b00;text-shadow:2px 2px 0 #fff;font-size:42px;margin:10px}
+#msg{font-size:26px;font-weight:bold;min-height:36px;color:#d35400;text-shadow:1px 1px 0 #fff}
+#menu{position:relative;width:520px;max-width:96vw;margin:auto}
+#menu img{width:100%;display:block;border-radius:16px}
+.menuBtn{position:absolute;left:22.5%;width:55%;height:7%;background:transparent;border:none;border-radius:40px;cursor:pointer}
+#btnOnline{top:80%}
+#btnKomputer{top:88.5%}
+#game{display:none;padding-bottom:20px}
+#wrap{perspective:900px}
+#board{display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#c98a4b,#9c6428 55%,#7a4a16);border:10px solid #6b3f12;border-radius:120px;padding:34px 22px;width:1120px;max-width:97vw;margin:18px auto;box-sizing:border-box;transform:rotateX(14deg);box-shadow:0 28px 35px rgba(0,0,0,.45),inset 0 4px 8px rgba(255,255,255,.5)}
+.rows{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;flex:1}
+.pit,.store{position:relative;background:radial-gradient(ellipse at 50% 35%,#8a5a24,#3d2208 75%);border:4px solid #5b3410;box-shadow:inset 0 12px 22px rgba(0,0,0,.85),0 3px 4px rgba(255,255,255,.35);padding:14px 6px}
+.pit{height:118px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;cursor:pointer}
+.pit.mati{cursor:default}
+.pit:not(.mati):hover{border-color:#ffe600;transform:scale(1.05)}
+.pit.nyala,.store.nyala{border-color:#ffe600;box-shadow:0 0 28px #ffe600,inset 0 12px 22px rgba(0,0,0,.85)}
+.store{width:110px;height:262px;flex:none;border-radius:50%}
+.biji{display:inline-block;width:20px;height:20px;margin:1px;border-radius:50%;box-shadow:2px 3px 4px rgba(0,0,0,.5);vertical-align:middle}
+.pink{background:radial-gradient(circle at 32% 28%,#fff,#ff9ecf 35%,#ff2e93 75%)}
+.oranye{background:radial-gradient(circle at 32% 28%,#fff,#ffd28a 35%,#ff7b00 75%)}
+.angka{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);background:#fff;color:#d35400;font-size:16px;font-weight:bold;border:2px solid #ffb347;border-radius:50%;width:28px;height:28px;line-height:28px;z-index:2}
+.label{font-size:19px;font-weight:bold;color:#fff;text-shadow:1px 1px 3px #000;margin-top:16px}
+#taruhan{font-size:20px;font-weight:bold;color:#92400e;background:#fef3c7;border:3px solid #f59e0b;border-radius:999px;display:inline-block;padding:6px 22px;margin-top:8px;box-shadow:0 4px 8px rgba(0,0,0,.2)}
+#pemain{display:flex;justify-content:space-between;align-items:flex-start;width:1000px;max-width:95vw;margin:6px auto;font-size:24px;font-weight:bold}
+#pemain .kotakNama{background:#fff;border-radius:30px;padding:8px 22px;box-shadow:0 4px 8px rgba(0,0,0,.25)}
+#koinGame{font-size:19px;color:#92400e;margin-top:2px}
+.emosi{font-size:30px;background:#fff;border:none;border-radius:50%;width:56px;height:56px;margin:4px;cursor:pointer;box-shadow:0 4px 8px rgba(0,0,0,.25)}
+.emosi:hover{transform:scale(1.18)}
+button.aksi{font-size:19px;padding:11px 24px;margin:12px 5px;cursor:pointer;border-radius:30px;border:none;background:#ff7b00;color:white;font-weight:bold;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+#terbang{position:fixed;width:24px;height:24px;border-radius:50%;z-index:99;pointer-events:none;display:none;box-shadow:2px 4px 6px rgba(0,0,0,.5)}
+#gelembung,#gelembungKiri{font-size:54px;min-height:64px;pointer-events:none}
+@keyframes emoteNaik{0%{transform:translateY(18px) scale(.6);opacity:0}25%{transform:translateY(0) scale(1.25);opacity:1}70%{transform:translateY(-24px) scale(1);opacity:1}100%{transform:translateY(-52px) scale(.9);opacity:0}}
+.emoteTerbang{animation:emoteNaik 1.6s ease forwards}
+</style>
+</head>
+<body>
+<h1>🌴 Congklak Kai Pintar 🌴</h1>
+<div id="menu">
+<img src="congklak.jpg" alt="Congklak Kai Pintar">
+<button class="menuBtn" id="btnOnline" onclick="mulai('online')"></button>
+<button class="menuBtn" id="btnKomputer" onclick="mulai('komputer')"></button>
+</div>
+<div id="game">
+<p id="msg"></p>
+<div style="display:flex;justify-content:space-between;width:1000px;max-width:95vw;margin:auto"><div id="gelembungKiri"></div><div id="gelembung"></div></div>
+<div id="wrap"><div id="board">
+<div><div class="store" id="s15"></div><div class="label" id="labelKiri">Lumbung Kiri</div></div>
+<div class="rows" id="rows"></div>
+<div><div class="store" id="s7"></div><div class="label" id="labelKanan">Lumbung Kanan</div></div>
+</div></div>
+<div id="taruhan">🎮 Taruhan: 10 Koin Game</div>
+<div id="pemain">
+<div class="kotakNama" id="namaKiri">🟠 Menunggu Lawan</div>
+<div class="kotakNama"><span id="namaKanan">🩷 Anonim</span><div id="koinGame">🎮 Koin Game: 0</div></div>
+</div>
+<div>
+<button class="emosi" onclick="emosi('😀')">😀</button>
+<button class="emosi" onclick="emosi('😂')">😂</button>
+<button class="emosi" onclick="emosi('😮')">😮</button>
+<button class="emosi" onclick="emosi('😎')">😎</button>
+<button class="emosi" onclick="emosi('🥳')">🥳</button>
+<button class="emosi" onclick="emosi('👍')">👍</button>
+<button class="emosi" onclick="emosi('👏')">👏</button>
+<button class="emosi" onclick="emosi('❤️')">❤️</button>
+</div>
+<button class="aksi" onclick="mundur()">↩ Mundur</button>
+<button class="aksi" onclick="mulai(mode)">Main Lagi</button>
+<button class="aksi" onclick="keMenu()">Kembali ke Menu</button>
+</div>
+<div id="terbang"></div>
+<script>
+let pits,turn,mode='komputer',jalan=false,nyala=-1,riwayat=[];
+const tidur=ms=>new Promise(r=>setTimeout(r,ms));
+const TARUHAN=10,BONUS_ANONIM=50;
+let akun=null;
+try{akun=JSON.parse(localStorage.getItem('akunKaiMasuk')||sessionStorage.getItem('akunKaiMasuk')||'null')}catch(e){}
+let namaSaya=akun&&akun.nama?akun.nama:'Anonim';
+let kunciKoin=akun?'koinGameKai_'+(akun.username||akun.nama):null;
+let koinGame=akun?Number(localStorage.getItem(kunciKoin)||0):0;
+let bonusSiap=!akun;
+let namaLawanOnline='';
+function namaKiri(){return mode=='komputer'?'Komputer':(namaLawanOnline||'Menunggu Lawan')}
+function simpanKoin(){if(akun)localStorage.setItem(kunciKoin,koinGame);tampilNama()}
+function tampilNama(){
+ document.getElementById('namaKanan').textContent='🩷 '+namaSaya;
+ document.getElementById('namaKiri').textContent='🟠 '+namaKiri();
+ document.getElementById('labelKanan').textContent='Lumbung '+namaSaya;
+ document.getElementById('labelKiri').textContent='Lumbung '+namaKiri();
+ document.getElementById('koinGame').textContent='🎮 Koin Game: '+koinGame;
+ document.getElementById('taruhan').textContent='🎮 Taruhan: '+TARUHAN+' Koin Game';
+}
+let saluran=null;
+try{saluran=new BroadcastChannel('congklakKai');saluran.onmessage=e=>{if(e.data&&e.data.emote)tampilEmote(e.data.emote,true);if(e.data&&e.data.namaLawan){namaLawanOnline=e.data.namaLawan;tampilNama()}}}catch(e){}
+let audio=null;
+function siapkanSuara(){if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state=='suspended')audio.resume()}
+function tok(keras){
+ if(!audio)return;
+ let t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+ o.type='sine';o.frequency.setValueAtTime(keras?900:1400+Math.random()*500,t);
+ o.frequency.exponentialRampToValueAtTime(keras?300:600,t+0.07);
+ g.gain.setValueAtTime(keras?0.9:0.55,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+0.1);
+ let buf=audio.createBuffer(1,audio.sampleRate*0.05,audio.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ let n=audio.createBufferSource();n.buffer=buf;
+ let f=audio.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;
+ let g2=audio.createGain();g2.gain.value=keras?0.5:0.28;
+ n.connect(f);f.connect(g2);g2.connect(audio.destination);n.start(t);
+}
+function bunyiMenang(){
+ if(!audio)return;
+ [523,659,784,1047].forEach((fr,i)=>{
+  let t=audio.currentTime+i*0.18,o=audio.createOscillator(),g=audio.createGain();
+  o.type='triangle';o.frequency.value=fr;
+  g.gain.setValueAtTime(0.4,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+0.4);
+ });
+}
+function tampilEmote(e,kiri){
+ let g=document.getElementById(kiri?'gelembungKiri':'gelembung');
+ g.textContent=e;g.classList.remove('emoteTerbang');void g.offsetWidth;g.classList.add('emoteTerbang');
+ setTimeout(()=>{g.textContent='';g.classList.remove('emoteTerbang')},1650);
+}
+function emosi(e){siapkanSuara();tok(false);tampilEmote(e,false);if(saluran)saluran.postMessage({emote:e,namaLawan:namaSaya})}
+function keMenu(){
+ document.getElementById('game').style.display='none';
+ document.getElementById('menu').style.display='block';
+ if(!akun){koinGame=0;bonusSiap=true;tampilNama()}
+}
+function mulai(m){
+ siapkanSuara();tok(true);mode=m;
+ if(!akun&&bonusSiap){koinGame=BONUS_ANONIM;bonusSiap=false}
+ document.getElementById('menu').style.display='none';
+ document.getElementById('game').style.display='block';
+ pits=[7,7,7,7,7,7,7,0,7,7,7,7,7,7,7,0];jalan=false;nyala=-1;riwayat=[];
+ if(koinGame<TARUHAN){
+  turn='X';tampilNama();draw();
+  msg(akun?'🎮 Koin Game kosong, tukar dulu dari koin beranda di beranda':'🎮 Koin Game habis, keluar ke menu lalu masuk lagi');
+  return;
+ }
+ koinGame-=TARUHAN;simpanKoin();
+ turn='P';tampilNama();msg('🩷 Giliran '+namaSaya+', klik lubang bawah');draw();
+}
+function msg(t){document.getElementById('msg').textContent=t}
+function isi(n,warna){let s='';for(let i=0;i<n;i++)s+='<span class="biji '+warna+'"></span>';return s+'<span class="angka">'+n+'</span>'}
+function draw(){
+ let s7=document.getElementById('s7'),s15=document.getElementById('s15');
+ s7.innerHTML=isi(pits[7],'pink');s15.innerHTML=isi(pits[15],'oranye');
+ s7.className='store'+(nyala==7?' nyala':'');s15.className='store'+(nyala==15?' nyala':'');
+ let r=document.getElementById('rows');r.innerHTML='';
+ for(let i of [14,13,12,11,10,9,8,0,1,2,3,4,5,6]){
+  let d=document.createElement('div');d.id='pit'+i;
+  let boleh=!jalan&&((turn=='P'&&i<7)||(turn=='L'&&i>7&&i<15))&&pits[i]>0;
+  d.className='pit'+(boleh?'':' mati')+(nyala==i?' nyala':'');
+  d.innerHTML=isi(pits[i],i<7?'pink':'oranye');
+  if(boleh)d.onclick=()=>move(i);
+  r.appendChild(d);
+ }
+}
+function elemen(i){return i==7?document.getElementById('s7'):i==15?document.getElementById('s15'):document.getElementById('pit'+i)}
+async function terbang(dari,ke,warna){
+ let a=elemen(dari).getBoundingClientRect(),b=elemen(ke).getBoundingClientRect(),t=document.getElementById('terbang');
+ t.className=warna;t.style.display='block';t.style.transition='none';
+ t.style.left=(a.left+a.width/2-12)+'px';t.style.top=(a.top+a.height/2-12)+'px';
+ await tidur(30);
+ t.style.transition='all .30s ease-in-out';
+ t.style.left=(b.left+b.width/2-12)+'px';t.style.top=(b.top+b.height/2-42)+'px';
+ await tidur(310);
+ t.style.transition='all .12s ease-in';t.style.top=(b.top+b.height/2-12)+'px';
+ await tidur(130);t.style.display='none';tok(ke==7||ke==15);
+}
+async function move(i){
+ if(jalan)return;siapkanSuara();
+ if(i<7)riwayat.push(pits.slice());
+ jalan=true;draw();
+ let player=i<7,store=player?7:15,enemy=player?15:7,warna=player?'pink':'oranye',p=i,lagi=false;
+ while(true){
+  let seeds=pits[p];pits[p]=0;nyala=p;draw();tok(true);
+  msg(player?'🩷 '+namaSaya+' jalan...':'🟠 '+namaKiri()+' jalan...');
+  await tidur(420);let asal=p;
+  while(seeds>0){
+   p=(p+1)%16;if(p==enemy)continue;
+   await terbang(asal,p,warna);
+   pits[p]++;seeds--;nyala=p;asal=p;draw();
+  }
+  if(p==store){lagi=true;break}
+  if(pits[p]>1)continue;
+  let punyaSendiri=player?p<7:(p>7&&p<15);
+  if(punyaSendiri&&pits[14-p]>0){
+   msg(player?'💥 '+namaSaya+' menembak!':'💥 '+namaKiri()+' menembak!');
+   tok(true);await tidur(280);tok(true);await tidur(480);
+   pits[store]+=pits[14-p]+1;pits[14-p]=0;pits[p]=0;nyala=store;draw();tok(true);await tidur(700);
+  }else{
+   msg(player?'Biji terakhir di lubang kosong '+namaKiri()+', berhenti':'Biji terakhir di lubang kosong '+namaSaya+', berhenti');
+   await tidur(700);
+  }
+  break;
+ }
+ if(pits.slice(0,7).every(x=>x==0)||pits.slice(8,15).every(x=>x==0)){
+  pits[7]+=pits.slice(0,7).reduce((a,b)=>a+b,0);
+  pits[15]+=pits.slice(8,15).reduce((a,b)=>a+b,0);
+  for(let k=0;k<16;k++)if(k!=7&&k!=15)pits[k]=0;
+  turn='X';nyala=-1;jalan=false;draw();bunyiMenang();
+  if(pits[7]>pits[15]){koinGame+=TARUHAN*2;msg('🎉 '+namaSaya+' menang! '+pits[7]+' lawan '+pits[15]+', dapat '+(TARUHAN*2)+' Koin Game')}
+  else if(pits[7]<pits[15])msg(namaKiri()+' menang '+pits[15]+' lawan '+pits[7]);
+  else{koinGame+=TARUHAN;msg('Seri! '+pits[7]+' sama, taruhan '+TARUHAN+' Koin Game kembali')}
+  simpanKoin();emosi('🥳');return;
+ }
+ nyala=-1;jalan=false;
+ if(lagi){
+  msg(player?'⭐ Di lumbung! '+namaSaya+' bebas milih lubang lagi':'⭐ Di lumbung! '+namaKiri()+' bebas milih lubang lagi');
+  draw();if(!player&&mode=='komputer'){await tidur(800);ai()}
+ }else{
+  turn=player?'L':'P';
+  msg(player?'🟠 Giliran '+namaKiri()+(mode=='komputer'?'':', klik lubang atas'):'🩷 Giliran '+namaSaya+', klik lubang bawah');
+  draw();if(turn=='L'&&mode=='komputer'){await tidur(800);ai()}
+ }
+}
+function mundur(){
+ if(jalan||!riwayat.length)return;siapkanSuara();tok(true);
+ pits=riwayat.pop();turn='P';nyala=-1;
+ msg('↩ Mundur, giliran '+namaSaya+' lagi');draw();
+}
+function nilai(i){
+ let a=pits.slice(),p=i,aman=0;
+ while(aman++<200){
+  let seeds=a[p];a[p]=0;
+  while(seeds>0){p=(p+1)%16;if(p==7)continue;a[p]++;seeds--}
+  if(p==15)return (a[15]-pits[15])+4;
+  if(a[p]>1)continue;
+  if(p>7&&p<15&&a[14-p]>0)a[15]+=a[14-p]+1;
+  break;
+ }
+ return a[15]-pits[15];
+}
+function ai(){
+ let best=-1,bv=-999;
+ for(let i=8;i<15;i++)if(pits[i]>0&&nilai(i)>bv){bv=nilai(i);best=i}
+ if(best>=0)move(best);
+}
+tampilNama();
+</script>
+</body>
+</html>
