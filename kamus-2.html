@@ -92,7 +92,16 @@ const DATA=[
 ["Habar","Kabar","News","SEHARI"],["Baimbai","Pelan-Pelan","Slowly","SEHARI"],["Bauntung","Beruntung","Lucky","SEHARI"],["Tarima Kasih","Terima Kasih","Thank You","SEHARI"],["Sama-Sama","Sama-Sama","You Are Welcome","SEHARI"],["Maaf","Maaf","Sorry","SEHARI"],["Permisi","Permisi","Excuse Me","SEHARI"],["Tolong","Tolong","Help","SEHARI"],["Silakan","Silakan","Please","SEHARI"],["Ayo","Ayo","Lets Go","SEHARI"],["Jangan","Jangan","Do Not","SEHARI"],["Boleh","Boleh","Allowed","SEHARI"],["Kada","Tidak","No","SEHARI"],["Inggih","Iya","Yes","SEHARI"],["Kada Tahu","Tidak Tahu","Do Not Know","SEHARI"],["Alhamdulillah","Alhamdulillah","Praise God","SEHARI"],["Habar Baik","Kabar Baik","Good News","SEHARI"],["Kawa","Bisa","Can","SEHARI"],["Kada Kawa","Tidak Bisa","Cannot","SEHARI"],["Handak","Mau","Want","SEHARI"],["Kada Handak","Tidak Mau","Do Not Want","SEHARI"],["Suka","Suka","Like","SEHARI"],["Kada Suka","Tidak Suka","Dislike","SEHARI"],["Hati-Hati","Hati-Hati","Be Careful","SEHARI"],["Cepat","Cepat","Quick","SEHARI"],["Lambat Banar","Lambat Sekali","Very Slow","SEHARI"],["Banyak","Banyak","Many","SEHARI"],["Sedikit","Sedikit","Little","SEHARI"],["Semua","Semua","All","SEHARI"],["Sikit","Sedikit","A Little","SEHARI"],["Betul","Betul","Correct","SEHARI"],["Salah","Salah","Wrong","SEHARI"],["Bagus","Bagus","Good","SEHARI"],["Jelex","Jelek","Bad","SEHARI"],["Baimbai Saja","Santai Saja","Take It Easy","SEHARI"],["Selamat Pagi","Selamat Pagi","Good Morning","SEHARI"],["Selamat Malam","Selamat Malam","Good Night","SEHARI"],["Sampai Jumpa","Sampai Jumpa","See You","SEHARI"],["Apa Habar","Apa Kabar","How Are You","SEHARI"],["Baik-Baik Saja","Baik-Baik Saja","I Am Fine","SEHARI"]
 ];
 let level=1, aktif=[], bintang=0, betul=0, total=4, selB=null, selI=null, selE=null, mainAktif=false, sisa=0, timer=null;
-function getPool(){let k=document.getElementById('katFilter').value;return k==='SEMUA'?data:[STRIPPED]
+function getPool(){
+  let k = document.getElementById('katFilter').value;
+  let hasil = [];
+  for (let i = 0; i < DATA.length; i++) {
+    if (k == 'SEMUA' || DATA[i][3] == k) {
+      hasil.push(DATA[i]);
+    }
+  }
+  return hasil;
+}
 function pilihLevel(l,el){level=l;document.querySelectorAll('#pilihLevel button').forEach(b=>b.classList.remove('aktif'));el.classList.add('aktif');resetGame();document.getElementById('pesanGame').innerText='Level '+l+' dipilih! Klik MULAI!';}
 function resetGame(){clearInterval(timer);bintang=0;betul=0;selB=selI=selE=null;mainAktif=false;total=level===1?4:level===2?6:8;updateInfo();document.getElementById('kolomKiri').innerHTML='';document.getElementById('kolomTengah').innerHTML='';document.getElementById('kolomKanan').innerHTML='';}
 function updateInfo(){let w=level===3?(' | ⏱️ '+sisa+' detik'):' | ⏱️ -';document.getElementById('infoGame').innerText='👤 '+namaPemain+' | Level '+level+' | ⭐ '+bintang+' | ✅ '+betul+' / '+total+w+' | 📖 Kamus: '+DATA.length+' Kata Amuntai';}
@@ -123,7 +132,8 @@ selB=selI=selE=null;document.querySelectorAll('.kataBtn.pilih').forEach(x=>x.cla
 }
 function cariKamus(){
 let q=document.getElementById('cariInput').value.toLowerCase().trim();if(!q){document.getElementById('hasilCari').innerText='';return;}
-let hasil=DATA.filter(x=>x[0].toLowerCase().includes(q)||x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q));
+let hasil=[];
+for(let i=0;i<DATA.length;i++){let x=DATA[i];if(x[0].toLowerCase().includes(q)||x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q))hasil.push(x);}
 if(hasil.length===0){document.getElementById('hasilCari').innerText='Kata "'+q+'" belum ada di Kamus. Coba kata lain!';return;}
 document.getElementById('hasilCari').innerText='✅ Ketemu '+hasil.length+' kata: '+hasil.slice(0,3).map(x=>x[0]+' = '+x[1]+' = '+x[2]).join(' | ');
 if(hasil.length>0) bicara(hasil[0][0]+' artinya '+hasil[0][1]);
