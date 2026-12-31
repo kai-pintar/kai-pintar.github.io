@@ -71,6 +71,7 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
 .tombolCerita{display:block;width:100%;margin:16px 0;padding:24px 10px;border:4px solid #fff;border-radius:26px;color:#fff;font-size:26px;font-weight:bold;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.2);text-shadow:1px 1px 2px rgba(0,0,0,.35);background:linear-gradient(135deg,#f59e0b,#ef4444);animation:bunglon 9s linear infinite}
 .tombolCerita.junjung{background:linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899);animation-delay:-4s}
 .tombolCerita.kembang{background:linear-gradient(135deg,#16a34a,#14b8a6,#0284c7);animation-delay:-2s}
+.tombolCerita.palui2{background:linear-gradient(135deg,#92400e,#ea580c,#f59e0b);animation-delay:-6s}
 .tombolCerita .ikon{display:block;font-size:56px;margin-bottom:6px;animation:melayang 2.4s ease-in-out infinite}
 .tombolCerita small{display:block;font-size:14px;font-weight:normal;margin-top:4px}
 #lembarBaca{display:none}
@@ -189,6 +190,7 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
       <h2>🐢 Cerita 🦎</h2>
       <p class="subBelajar">Dengarkan yuk, sambil membaca ceritanya! 🎧</p>
       <button class="tombolCerita" onclick="bukaCerita('Palui 1',[['','palui-1.mp3','palui-1.txt']])"><span class="ikon">📖</span>Palui 1<small>Si Palui Tulak Ka Pasar Tarapung</small></button>
+      <button class="tombolCerita palui2" onclick="bukaCerita('Palui Episode 2',[['','palui-episode-2.mp3','palui-episode-2.txt']])"><span class="ikon">☕</span>Palui Episode 2<small>Palui Salah Dengar di Warung Kopi</small></button>
       <button class="tombolCerita junjung" onclick="bukaCerita('Putri Junjung Buih',[['Bagian 1','junjung-buih-1.mp3','junjung-buih-1.txt'],['Bagian 2','junjung-buih-2.mp3','junjung-buih-2.txt']])"><span class="ikon">👑</span>Putri Junjung Buih<small>Satu cerita, dua bagian</small></button>
       <button class="tombolCerita kembang" onclick="bukaCerita('Legenda Pulau Kembang',[['Bab 1','pulau-kembang-bab-1.mp3','pulau-kembang-bab-1.txt'],['Bab 2','pulau-kembang-bab-2.mp3','pulau-kembang-bab-2.txt'],['Bab 3','pulau-kembang-bab-3.mp3','pulau-kembang-bab-3.txt']])"><span class="ikon">🏝️</span>Legenda Pulau Kembang<small>Satu cerita, tiga bab</small></button>
     </div>
