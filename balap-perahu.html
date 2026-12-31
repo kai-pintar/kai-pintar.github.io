@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>⛵ Balap Perahu Banjar</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100dvh;margin:0}
+body{font-family:'Comic Sans MS',Arial,sans-serif;color:#fff;text-align:center;padding:4px;overflow:hidden;
+background:linear-gradient(135deg,#1a1a2e,#0f3460,#533483,#e94560);background-size:300% 300%;animation:pel 12s ease infinite}
+@keyframes pel{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+#menuScreen{display:flex;align-items:flex-start;justify-content:center;height:100%;overflow-y:auto;padding:6px 0}
+#menuBox{background:linear-gradient(180deg,#2b2d42,#1a1a2e);border:4px solid #00f5d4;border-radius:24px;
+padding:10px;max-width:720px;width:100%;box-shadow:0 0 0 4px #ff006e,0 0 0 8px #ffbe0b;margin:auto}
+#menuBox h1{font-size:clamp(18px,4vw,26px);margin:2px;padding:8px;border-radius:18px;border:3px solid #fff;text-shadow:3px 3px 0 #ff006e;
+background:linear-gradient(90deg,#ff006e,#ffbe0b,#00f5d4,#8338ec,#ff006e);background-size:300% 100%;animation:pel 3s linear infinite}
+#menuBox h2{font-size:13px;color:#00f5d4;margin:8px 0 4px}
+#akunBar{display:none;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px;
+background:#ffffff1a;border:2px dashed #ffbe0b;border-radius:14px;padding:6px}
+#akunStatus{font-weight:900;font-size:13px;color:#ffbe0b;width:100%}
+#akunBar button{border:3px solid #fff;border-radius:16px;padding:8px 12px;font-weight:900;color:#fff;font-size:12px;min-height:42px;box-shadow:0 3px 0 #0008}
+#btnTopUp{background:linear-gradient(180deg,#c77dff,#7209b7)}
+#btnTukar{background:linear-gradient(180deg,#ffd60a,#fb5607)}
+#btnToko{background:linear-gradient(180deg,#ff8fa3,#ff006e)}
+.pilih{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pilih button{border:3px solid #fff;padding:10px 13px;border-radius:18px;font-weight:900;color:#fff;font-size:13px;box-shadow:0 4px 0 #0008;min-height:44px}
+.pilih button.aktif{outline:3px solid #00f5d4;transform:scale(1.07);box-shadow:0 0 14px #00f5d4}
+#modePilih{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.kartu{background:#fff;border:4px solid #ccc;border-radius:18px;padding:9px;width:min(210px,46%);cursor:pointer;color:#333;touch-action:manipulation}
+.kartu.aktif{border-color:#00f5d4;outline:3px solid #00f5d4;transform:scale(1.04)}
+.kartu .gambar{font-size:38px;display:block}.kartu .judul{font-size:15px;font-weight:900}.kartu .ket{font-size:11px;font-weight:700;color:#666}
+#btnMulai{background:linear-gradient(180deg,#ffbe0b,#fb5607);color:#fff;border:3px solid #fff;padding:13px;border-radius:22px;
+font-weight:900;font-size:19px;margin-top:10px;width:100%;box-shadow:0 5px 0 #7a2e00;animation:denyut 1.2s infinite;min-height:54px}
+@keyframes denyut{50%{transform:scale(1.02)}}
+#ket{background:#fff;color:#8338ec;padding:6px;border-radius:10px;font-weight:900;font-size:12px;margin-top:6px;border:3px dashed #ff006e}
+#gameScreen{display:none;flex-direction:column;height:100%;gap:4px;max-width:1400px;margin:0 auto}
+.bar{display:flex;gap:4px;align-items:center;flex-shrink:0;flex-wrap:wrap}
+.bar button,.bar span{border:2px solid #fff;border-radius:12px;padding:7px 10px;font-weight:900;font-size:12px;color:#fff;box-shadow:0 2px 0 #0006;white-space:nowrap;min-height:38px}
+.btnMenu{background:#c9184a}.btnMusik{background:#0077b6}.btnPause{background:#7209b7}.btnUlang{background:#118ab2}
+#infoBar{background:#3a0ca3;flex:1;overflow:hidden;text-overflow:ellipsis;min-width:120px}
+input[type=range]{width:70px;accent-color:#ffbe0b}
+#arena{position:relative;flex:1;min-height:170px;border:4px solid #ffbe0b;border-radius:20px;overflow:hidden;
+background:linear-gradient(180deg,#4cc9f0 0%,#90e0ef 32%,#caf0f8 50%,#fef9c3 56%,#48cae4 57%,#0077b6 100%)}
+#matahari{position:absolute;top:10px;left:20px;font-size:clamp(36px,6vw,56px);z-index:2;animation:sinar 3s ease-in-out infinite}
+@keyframes sinar{50%{transform:scale(1.12) rotate(12deg)}}
+#pelangi{position:absolute;top:4px;right:26px;font-size:clamp(30px,5vw,46px);z-index:2}
+.awan{position:absolute;font-size:44px;z-index:2;white-space:nowrap;animation:awanJalan linear infinite}
+@keyframes awanJalan{from{transform:translateX(-180px)}to{transform:translateX(110vw)}}
+.burung{position:absolute;font-size:24px;z-index:3;animation:burungTerbang linear infinite}
+@keyframes burungTerbang{from{transform:translateX(110vw)}50%{transform:translateX(50vw) translateY(-16px)}to{transform:translateX(-120px)}}
+#gunung{position:absolute;left:0;right:0;top:28%;height:29%;z-index:1;opacity:.7;
+background:linear-gradient(135deg,transparent 49%,#2a9d8f 50%) 0 0/260px 100% repeat-x,
+linear-gradient(225deg,transparent 49%,#21867a 50%) 130px 0/260px 100% repeat-x;animation:geser 90s linear infinite}
+.strip{position:absolute;left:0;width:200%;white-space:nowrap;z-index:3;pointer-events:none}
+#tepi{bottom:42%;font-size:clamp(34px,6vw,54px);letter-spacing:24px;animation:geser 38s linear infinite;filter:drop-shadow(3px 3px 0 #0004)}
+#tepiDepan{bottom:39.5%;font-size:28px;letter-spacing:64px;animation:geser 22s linear infinite}
+@keyframes geser{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#tanah{position:absolute;left:0;right:0;bottom:40%;height:3%;z-index:2;background:linear-gradient(180deg,#8ac926,#588157);border-top:3px solid #386641}
+.gelombang{position:absolute;left:0;width:200%;white-space:nowrap;color:#caf0f8;z-index:4;letter-spacing:18px;pointer-events:none;animation:geser linear infinite}
+#gel1{bottom:34%;font-size:20px;animation-duration:9s;opacity:.8}
+#gel2{bottom:19%;font-size:26px;animation-duration:6s}
+#gel3{bottom:4%;font-size:30px;animation-duration:4s;opacity:.9}
+.jalur{position:absolute;left:0;right:0;border-top:4px dashed #fffc;z-index:4}
+#jalur1{bottom:32%}#jalur2{bottom:16%}
+#finis{position:absolute;right:2.5%;bottom:9%;z-index:6;font-weight:900;font-size:14px;color:#111;background:#fff;border:3px solid #111;border-radius:10px;padding:2px 7px}
+#finis:before{content:'🏁';display:block;font-size:clamp(30px,5vw,44px)}
+.ikan{position:absolute;font-size:28px;z-index:5;animation:ikanLompat 5s ease-in-out infinite}
+@keyframes ikanLompat{0%,72%,100%{transform:translateY(16px);opacity:0}82%{transform:translateY(-32px) rotate(-28deg);opacity:1}92%{transform:translateY(8px) rotate(24deg);opacity:1}}
+.perahu{position:absolute;left:1%;z-index:7;width:clamp(104px,17vw,150px);transition:left .8s ease;filter:drop-shadow(4px 5px 0 #0005)}
+#perahu1{bottom:25%}#perahu2{bottom:8%}
+.badan{animation:ombak 1.5s ease-in-out infinite}#perahu2 .badan{animation-delay:.7s}
+@keyframes ombak{50%{transform:translateY(-7px) rotate(-2deg)}}
+.anak{font-size:clamp(28px,5vw,42px);line-height:1}.layarP{font-size:clamp(26px,4.5vw,38px);line-height:.8}
+.lambung{height:32px;width:100%;margin:-3px auto 0;border:3px solid #5a3a1a;border-radius:8px 8px 56px 56px/8px 8px 32px 32px;
+font-weight:900;font-size:clamp(10px,1.6vw,13px);line-height:26px;text-shadow:1px 1px 0 #000;position:relative;white-space:nowrap;overflow:hidden}
+#perahu1 .lambung{background:linear-gradient(180deg,#4cc9f0,#0077b6)}
+#perahu2 .lambung{background:linear-gradient(180deg,#ff8fa3,#ff006e)}
+.dayung{position:absolute;right:-14px;top:-26px;font-size:32px;transform-origin:top center;animation:dayung 1s ease-in-out infinite}
+@keyframes dayung{50%{transform:rotate(-38deg)}}
+.ciprat{position:absolute;left:-20px;bottom:0;font-size:24px;animation:ciprat .7s ease-in-out infinite}
+@keyframes ciprat{50%{transform:translate(-8px,-7px) scale(1.25);opacity:.65}}
+.efek{position:absolute;font-size:16px;font-weight:900;z-index:10;pointer-events:none;animation:naik 1.1s forwards;text-shadow:1px 1px 0 #fff}
+@keyframes naik{100%{transform:translateY(-46px) scale(1.15);opacity:0}}
+#panelSoal{display:flex;gap:8px;flex-shrink:0}
+.panel{flex:1;border-radius:16px;padding:6px;border:3px solid #fff;background:#0006;min-width:0}
+.panel.p1{border-color:#00b4d8}.panel.p2{border-color:#ff006e}
+.namaPanel{font-weight:900;font-size:13px;border-radius:10px;padding:3px;border:2px solid #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p1 .namaPanel{background:#0077b6}.p2 .namaPanel{background:#c9184a}
+.soal{font-size:clamp(15px,2.6vw,20px);font-weight:900;background:#fff;color:#111;border-radius:12px;padding:7px;margin:5px 0;border:3px solid #ffbe0b;min-height:44px;display:flex;align-items:center;justify-content:center}
+.jawaban{display:flex;gap:6px}
+.jawaban button{flex:1;border:3px solid #fff;border-radius:16px;padding:12px 4px;font-weight:900;font-size:clamp(14px,2.4vw,17px);color:#fff;
+box-shadow:0 4px 0 #0008;text-shadow:1px 1px 0 #0006;min-width:0;min-height:52px}
+.jawaban button:active{transform:translateY(3px)}
+.jawaban button:nth-child(1){background:linear-gradient(180deg,#80ed99,#06d6a0)}
+.jawaban button:nth-child(2){background:linear-gradient(180deg,#ffd60a,#fb5607)}
+.jawaban button:nth-child(3){background:linear-gradient(180deg,#c77dff,#7209b7)}
+.jawaban button.benar{background:linear-gradient(180deg,#b7f7c5,#16a34a)!important;transform:scale(1.06)}
+.jawaban button.salah{background:linear-gradient(180deg,#ff8fa3,#c9184a)!important;animation:goyang .4s}
+@keyframes goyang{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.panel.terkunci{opacity:.75}
+#pesan{font-weight:900;font-size:13px;background:#0009;border:2px solid #00f5d4;border-radius:12px;padding:6px;flex-shrink:0}
+#overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0007;z-index:50;
+font-size:84px;font-weight:900;text-shadow:4px 4px 0 #ff006e;pointer-events:none;text-align:center;padding:10px;white-space:pre-line}
+.confetti{position:fixed;top:-20px;z-index:60;font-size:22px;pointer-events:none;animation:jatuh 2.4s linear forwards}
+@keyframes jatuh{100%{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+@media (max-width:700px) and (orientation:portrait){
+ #panelSoal{flex-direction:column;gap:5px}
+ #arena{flex:none;height:32dvh}
+ .soal{min-height:36px;padding:4px}
+ .jawaban button{min-height:46px;padding:8px 4px}
+ input[type=range]{display:none}
+}
+@media (max-height:500px){
+ #arena{min-height:120px}
+ .soal{min-height:34px;padding:3px}
+ .jawaban button{min-height:42px;padding:7px 4px}
+ .anak{font-size:26px}.layarP{font-size:24px}
+}
+</style></head><body>
+<div id="overlay"></div>
+
+<div id="menuScreen"><div id="menuBox">
+<h1>⛵ BALAP PERAHU BANJAR 🏆</h1>
+<div id="akunBar">
+<span id="akunStatus"></span>
+<button id="btnTopUp" onclick="topUp()">💎 TOP UP</button>
+<button id="btnTukar" onclick="tukarKoin()">🔄 TUKAR KOIN</button>
+<button id="btnToko" onclick="toko()">🛒 AKSESORIS</button>
+</div>
+<h2>1️⃣ Pilih Mode</h2>
+<div id="modePilih">
+<div class="kartu aktif" onclick="pilihMode('sekolah',this)"><span class="gambar">🏫</span>
+<div class="judul">MODE SEKOLAH</div><div class="ket">2 anak, 1 TV<br>Anonim, tanpa koin</div></div>
+<div class="kartu" onclick="pilihMode('komputer',this)"><span class="gambar">🤖</span>
+<div class="judul">MODE ONLINE</div><div class="ket">Main sendiri, bayar 10 🪙<br>Menang dapat 25 🪙</div></div>
+</div>
+<h2>2️⃣ Pilih Pelajaran</h2>
+<div class="pilih">
+<button style="background:#4361ee" class="aktif" onclick="pilih('pelajaran','matematika',this)">🔢 Matematika</button>
+<button style="background:#06d6a0" onclick="pilih('pelajaran','indonesia',this)">📖 B. Indonesia</button>
+<button style="background:#00b4d8" onclick="pilih('pelajaran','ipa',this)">🔬 IPA</button>
+<button style="background:#fb5607" onclick="pilih('pelajaran','ips',this)">🌏 IPS</button>
+<button style="background:#2a9d8f" onclick="pilih('pelajaran','pai',this)">🕌 PAI</button>
+<button style="background:#8338ec" onclick="pilih('pelajaran','inggris',this)">🇬🇧 B. Inggris</button>
+<button style="background:#ff006e" onclick="pilih('pelajaran','ppkn',this)">🇮🇩 PPKn</button>
+<button style="background:#ffbe0b" onclick="pilih('pelajaran','campuran',this)">🎲 Campuran</button>
+</div>
+<h2>3️⃣ Pilih Kelas</h2>
+<div class="pilih" id="kelasPilih"></div>
+<h2>4️⃣ Pilih Kesulitan</h2>
+<div class="pilih">
+<button style="background:#06d6a0" class="aktif" onclick="pilih('kesulitan','gampang',this)">🐢 GAMPANG</button>
+<button style="background:#fb5607" onclick="pilih('kesulitan','sedang',this)">🐇 SEDANG</button>
+<button style="background:#ff006e" onclick="pilih('kesulitan','susah',this)">🚀 SUSAH</button>
+</div>
+<div id="ket"></div>
+<button id="btnMulai" onclick="keGame()">▶ MULAI BALAPAN! ⛵</button>
+<a href="index.html" style="display:block;margin-top:7px;color:#ffbe0b;font-weight:900;text-decoration:none;font-size:12px;padding:6px">⬅️ Kembali ke Beranda</a>
+</div></div>
+
+<div id="gameScreen">
+<div class="bar">
+<button class="btnMenu" onclick="keMenu()">⬅️ MENU</button>
+<span id="infoBar"></span>
+<button class="btnPause" id="btnPause" onclick="togglePause()">⏸️</button>
+<button class="btnMusik" id="btnMusik" onclick="toggleMusik()">🎵 ON</button>
+<input type="range" min="0" max="100" value="80" oninput="aturVolume(this.value)">
+<button class="btnUlang" onclick="ulang()">🔁 ULANG</button>
+</div>
+<div id="arena">
+<div id="matahari">☀️</div><div id="pelangi">🌈</div>
+<div class="awan" style="top:4%;animation-duration:55s">☁️ ☁️</div>
+<div class="awan" style="top:15%;animation-duration:80s;animation-delay:-35s;font-size:34px">☁️</div>
+<div class="burung" style="top:12%;animation-duration:26s">🕊️ 🕊️</div>
+<div class="burung" style="top:22%;animation-duration:38s;animation-delay:-14s;font-size:19px">🐦</div>
+<div id="gunung"></div>
+<div class="strip" id="tepi">🏠 🌴 🕌 🌴 🏡 🛶 🍌 🌴 🏠 🌳 🕌 🌴 🏡 🛶 🍊 🌴 🏠 🌴 🕌 🌴 🏡 🛶 🍌 🌴 🏠 🌳 🕌 🌴 🏡 🛶 🍊 🌴</div>
+<div id="tanah"></div>
+<div class="strip" id="tepiDepan">🌿 🌺 🌿 🪷 🌿 🌼 🌿 🌺 🌿 🪷 🌿 🌼 🌿 🌺 🌿 🪷 🌿 🌼 🌿 🌺 🌿 🪷 🌿 🌼</div>
+<div class="gelombang" id="gel1">〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️</div>
+<div class="gelombang" id="gel2">🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊 🌊</div>
+<div class="gelombang" id="gel3">〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️ 〰️</div>
+<div class="jalur" id="jalur1"></div><div class="jalur" id="jalur2"></div>
+<div class="ikan" style="left:58%;bottom:21%">🐟</div>
+<div class="ikan" style="left:34%;bottom:10%;animation-delay:2.4s">🐠</div>
+<div id="finis">FINIS</div>
+<div class="perahu" id="perahu1"><div class="badan"><div class="anak" id="anak1">🧒</div><div class="layarP" id="layar1">⛵</div>
+<div class="lambung"><span id="nama1">🔵 PEMAIN 1</span><span class="dayung">🛶</span></div><div class="ciprat">💦</div></div></div>
+<div class="perahu" id="perahu2"><div class="badan"><div class="anak" id="anak2">👧</div><div class="layarP">⛵</div>
+<div class="lambung"><span id="nama2">🔴 PEMAIN 2</span><span class="dayung">🛶</span></div><div class="ciprat">💦</div></div></div>
+</div>
+<div id="panelSoal"></div>
+<div id="pesan"></div>
+</div>
+
+<script>
+let mode='sekolah',pelajaran='matematika',kelas=3,kesulitan='gampang';
+let main=false,pause=false,timerBot=null,waktuMulai=0,pemain=[],dek={};
+let jenisMain='sekolah';
+const BIAYA=10,HADIAH_MENANG=25,HADIAH_KALAH=3,KURS=100;
+const KODE_TOPUP={'AJI10':10,'AJI25':25,'AJI50':50};
+const AKSESORIS=[
+ {id:'kapten',nama:'🧑‍✈️ Topi Kapten',harga:50,slot:'anak',tampil:'🧑‍✈️'},
+ {id:'mahkota',nama:'👑 Mahkota Raja',harga:150,slot:'anak',tampil:'🫅'},
+ {id:'bajak',nama:'🏴‍☠️ Bendera Bajak Laut',harga:75,slot:'layar',tampil:'🏴‍☠️'},
+ {id:'roket',nama:'🚀 Layar Roket',harga:200,slot:'layar',tampil:'🚀'}];
+const $=id=>document.getElementById(id),r=n=>Math.floor(Math.random()*n);
+const namaPel={matematika:'🔢 Matematika',indonesia:'📖 B. Indonesia',ipa:'🔬 IPA',ips:'🌏 IPS',pai:'🕌 PAI',inggris:'🇬🇧 B. Inggris',ppkn:'🇮🇩 PPKn',campuran:'🎲 Campuran'};
+const pujian=['Hebat! 🌟','Pintar! 🧠','Mantap! 🔥','Keren! 😎','Luar biasa! 🏆','Tepat sekali! 🎯'];
+const dataSulit={gampang:{jeda:4200,benar:.55},sedang:{jeda:3200,benar:.72},susah:{jeda:2300,benar:.88}};
+/* ===== AKUN DARI BERANDA & KOIN ===== */
+function rapikanNama(n){return String(n||'').trim().replace(/\s+/g,' ').slice(0,14).toUpperCase();}
+function akunObj(){try{return JSON.parse(localStorage.getItem('perahuAkun')||'{}');}catch(e){return{};}}
+function simpanAkunObj(o){try{localStorage.setItem('perahuAkun',JSON.stringify(o));}catch(e){}}
+function ambilNamaAkun(){
+ try{
+  let sendiri=localStorage.getItem('perahuAkun');
+  if(sendiri){let o=JSON.parse(sendiri);if(o&&o.nama)return rapikanNama(o.nama);}
+  const kunci=['akunAktif','akun','currentUser','userLogin','loggedInUser','user','username','namaUser','nama'];
+  for(let k of kunci){
+   let v=localStorage.getItem(k);if(!v)continue;
+   try{let o=JSON.parse(v);
+    if(o&&typeof o==='object'){let n=o.nama||o.name||o.username||o.user;if(n)return rapikanNama(n);}
+    else if(typeof o==='string'&&o.length>1)return rapikanNama(o);
+   }catch(e){if(v.length>1&&v.length<30)return rapikanNama(v);}
+  }
+ }catch(e){}
+ return '';}
+function catatanAkun(){let o=akunObj();
+ return{menang:o.menang||0,bintang:o.bintang||0,rekor:o.rekor||0,koinGame:o.koinGame||0,koinUtama:o.koinUtama||0};}
+function simpanCatatan(c){let o=akunObj();
+ o.menang=c.menang;o.bintang=c.bintang;o.rekor=c.rekor;o.koinGame=c.koinGame;o.koinUtama=c.koinUtama;simpanAkunObj(o);}
+function tampilAkun(){let nama=ambilNamaAkun();
+ $('akunBar').style.display=nama?'flex':'none';
+ if(nama){let c=catatanAkun();
+  $('akunStatus').innerText='👤 '+nama+' • 💎 '+c.koinUtama+' • 🪙 '+c.koinGame+' • ⭐ '+c.bintang+' • 🏆 '+c.menang+'x';}
+ updateKet();}
+function topUp(){bunyiKlik();if(!ambilNamaAkun())return;
+ let kode=prompt('💎 TOP UP KOIN UTAMA\nKetik kode top up dari guru / admin:');
+ if(kode===null)return;
+ kode=kode.trim().toUpperCase();
+ let o=akunObj();o.kodeTerpakai=o.kodeTerpakai||[];
+ if(!KODE_TOPUP[kode]){alert('❌ Kode tidak dikenal. Periksa lagi tulisannya ya.');return;}
+ if(o.kodeTerpakai.includes(kode)){alert('❌ Kode ini sudah pernah dipakai.');return;}
+ o.kodeTerpakai.push(kode);o.koinUtama=(o.koinUtama||0)+KODE_TOPUP[kode];
+ simpanAkunObj(o);bunyiMenang();tampilAkun();
+ alert('🎉 Top up berhasil!\n+'+KODE_TOPUP[kode]+' 💎 Koin Utama\nSekarang Koin Utamamu: '+o.koinUtama);}
+function tukarKoin(){bunyiKlik();if(!ambilNamaAkun())return;
+ let c=catatanAkun();
+ let j=prompt('🔄 TUKAR KOIN\n1 💎 Koin Utama = '+KURS+' 🪙 Koin Game\nKoin Utamamu: '+c.koinUtama+'\nMau tukar berapa Koin Utama?','1');
+ if(j===null)return;
+ j=parseInt(j);
+ if(!j||j<1){alert('Tulis angka yang benar ya.');return;}
+ if(j>c.koinUtama){alert('💎 Koin Utamamu tidak cukup. Top up dulu ya!');return;}
+ c.koinUtama-=j;c.koinGame+=j*KURS;simpanCatatan(c);
+ bunyiMenang();tampilAkun();
+ alert('🎉 Berhasil ditukar!\n-'+j+' 💎  +'+(j*KURS)+' 🪙\nKoin Gamemu sekarang: '+c.koinGame);}
+function toko(){bunyiKlik();if(!ambilNamaAkun())return;
+ let o=akunObj();o.aksesoris=o.aksesoris||[];
+ let teks='🛒 TOKO AKSESORIS\nKoin Gamemu: 🪙 '+(o.koinGame||0)+'\nKetik nomornya:\n';
+ AKSESORIS.forEach((a,i)=>{teks+=(i+1)+'. '+a.nama+' — '+(o.aksesoris.includes(a.id)?'SUDAH PUNYA, ketik buat pakai':a.harga+' 🪙')+'\n';});
+ let pilih=prompt(teks);
+ if(pilih===null)return;
+ let a=AKSESORIS[parseInt(pilih)-1];
+ if(!a){alert('Nomornya tidak ada.');return;}
+ if(!o.aksesoris.includes(a.id)){
+  if((o.koinGame||0)<a.harga){alert('🪙 Koin Gamemu tidak cukup. Menang main dulu, atau tukar Koin Utama!');return;}
+  if(!confirm('Beli '+a.nama+' seharga '+a.harga+' 🪙?'))return;
+  o.koinGame-=a.harga;o.aksesoris.push(a.id);}
+ if(a.slot==='anak')o.pakaiAnak=a.tampil;else o.pakaiLayar=a.tampil;
+ simpanAkunObj(o);bunyiMenang();tampilAkun();
+ alert('🎉 '+a.nama+' terpasang di perahumu! Lihat di Mode Online ya.');}
+function siapkanKoin(){
+ if(mode==='sekolah'){jenisMain='sekolah';return true;}
+ if(!ambilNamaAkun()){jenisMain='tamu';return true;}
+ jenisMain='akun';
+ let c=catatanAkun();
+ if(c.koinGame<BIAYA){
+  if(c.koinUtama>=1&&confirm('🪙 Koin Gamemu tinggal '+c.koinGame+', biaya main '+BIAYA+' 🪙.\nTukar 1 💎 Koin Utama jadi '+KURS+' 🪙 sekarang?')){
+   c.koinUtama-=1;c.koinGame+=KURS;simpanCatatan(c);}
+  else{alert('🪙 Koin Gamemu tidak cukup buat main.\nTop up Koin Utama lalu tukar jadi Koin Game ya!');tampilAkun();return false;}}
+ c.koinGame-=BIAYA;simpanCatatan(c);tampilAkun();return true;}
+/* ===== BANK SOAL: 30 per mapel. 1-10 kelas 1-2, 11-20 kelas 3-4, 21-30 kelas 5-6 ===== */
+const bank={
+indonesia:[
+['Huruf pertama kata BUKU adalah...','B','K','U'],['Lawan kata BESAR adalah...','Kecil','Panjang','Tinggi'],
+['Ibu memasak nasi di...','Dapur','Kamar','Kebun'],['Kata yang benar penulisannya...','Sekolah','Sekola','Skolah'],
+['Tanda akhir kalimat tanya adalah...','?','.','!'],['Anak ayam bunyinya...','Ciap-ciap','Meong','Guk-guk'],
+['Huruf terakhir kata MEJA adalah...','A','M','J'],['Kita membaca buku dengan...','Mata','Telinga','Hidung'],
+['Lawan kata PANAS adalah...','Dingin','Hangat','Terang'],['Budi ... bola di lapangan.','Bermain','Tidur','Makan'],
+['Kata kerja dalam "Budi berlari cepat" adalah...','Berlari','Budi','Cepat'],['Sinonim kata SENANG adalah...','Gembira','Sedih','Marah'],
+['Kalimat perintah yang sopan...','Tolong ambilkan buku itu.','Ambil buku itu!','Buku itu diambil.'],
+['Dongeng Si Kancil termasuk cerita...','Fabel','Legenda','Mitos'],['Antonim kata RAJIN adalah...','Malas','Pintar','Cepat'],
+['Huruf kapital dipakai untuk...','Awal kalimat','Akhir kalimat','Tengah kata'],
+['Kata tanya untuk menanyakan tempat...','Di mana','Kapan','Siapa'],['Tanda koma dipakai untuk...','Memisahkan rincian','Mengakhiri kalimat','Menanyakan sesuatu'],
+['Subjek dalam "Siti membaca buku" adalah...','Siti','Membaca','Buku'],['Kata sifat dalam "Bunga itu indah" adalah...','Indah','Bunga','Itu'],
+['Gagasan utama paragraf disebut juga...','Ide pokok','Judul','Kesimpulan'],['Kata yang termasuk kata baku...','Apotek','Apotik','Ijin'],
+['Kalimat efektif adalah kalimat yang...','Singkat dan jelas','Panjang berbelit','Banyak kata ulang'],
+['Awalan me- pada kata "menulis" berfungsi...','Membentuk kata kerja','Membentuk kata benda','Membentuk kata sifat'],
+['Pantun terdiri dari ... baris.','4','2','6'],['Baris 1 dan 2 pantun disebut...','Sampiran','Isi','Sajak'],
+['Cerita rakyat dari Kalimantan Selatan tentang...','Putri Junjung Buih','Malin Kundang','Sangkuriang'],
+['Kata "perpustakaan" berasal dari kata dasar...','Pustaka','Perpus','Takaan'],
+['Tanda petik dipakai untuk...','Kalimat langsung','Kalimat tanya','Daftar barang'],
+['Majas "waktu adalah uang" termasuk...','Metafora','Personifikasi','Hiperbola']],
+ipa:[
+['Hewan yang berkaki empat...','Kucing','Ayam','Ikan'],['Tumbuhan butuh ... untuk tumbuh','Air','Batu','Pasir'],
+['Bagian tubuh untuk melihat...','Mata','Telinga','Hidung'],['Matahari terbit dari arah...','Timur','Barat','Utara'],
+['Hewan yang hidup di air...','Ikan','Kambing','Burung'],['Air membeku menjadi...','Es','Uap','Asap'],
+['Kita bernapas menghirup...','Udara','Air','Asap'],['Ayam berkembang biak dengan...','Bertelur','Melahirkan','Membelah diri'],
+['Warna daun pada umumnya...','Hijau','Merah','Biru'],['Benda yang bisa terbang tertiup angin...','Layang-layang','Batu','Besi'],
+['Bagian tumbuhan yang menyerap air...','Akar','Daun','Bunga'],['Planet tempat kita tinggal...','Bumi','Mars','Bulan'],
+['Hewan pemakan tumbuhan disebut...','Herbivora','Karnivora','Omnivora'],['Sumber energi terbesar di bumi...','Matahari','Bulan','Bintang'],
+['Perubahan wujud cair menjadi gas disebut...','Menguap','Membeku','Mencair'],['Organ untuk memompa darah...','Jantung','Paru-paru','Lambung'],
+['Hewan yang mengalami metamorfosis sempurna...','Kupu-kupu','Ayam','Kucing'],['Alat untuk mengukur suhu...','Termometer','Penggaris','Timbangan'],
+['Gaya yang menarik benda ke bumi...','Gravitasi','Magnet','Gesek'],['Bunyi dihasilkan oleh benda yang...','Bergetar','Diam','Jatuh'],
+['Proses tumbuhan membuat makanan disebut...','Fotosintesis','Respirasi','Fermentasi'],
+['Gas yang dibutuhkan tumbuhan untuk fotosintesis...','Karbon dioksida','Oksigen','Nitrogen'],
+['Planet terdekat dari Matahari...','Merkurius','Venus','Mars'],['Lapisan udara yang menyelimuti bumi...','Atmosfer','Hidrosfer','Litosfer'],
+['Sumber energi yang dapat diperbarui...','Matahari','Batu bara','Minyak bumi'],
+['Rangkaian listrik yang arusnya mengalir disebut...','Rangkaian tertutup','Rangkaian terbuka','Rangkaian putus'],
+['Bagian mata yang mengatur cahaya masuk...','Pupil','Kornea','Retina'],
+['Hewan yang bernapas dengan insang saat kecil dan paru-paru saat dewasa...','Katak','Ikan','Ular'],
+['Perubahan wujud gas menjadi cair disebut...','Mengembun','Menguap','Menyublim'],
+['Benda langit yang mengelilingi planet disebut...','Satelit','Asteroid','Komet']],
+ips:[
+['Ibu kota Indonesia adalah...','Jakarta','Surabaya','Bandung'],['Sungai besar di Kalimantan Selatan...','Barito','Kapuas','Mahakam'],
+['Pasar terapung terkenal di...','Lok Baintan','Jakarta','Bali'],['Alat transportasi di sungai...','Perahu','Kereta','Pesawat'],
+['Warna bendera Indonesia...','Merah putih','Merah biru','Putih hijau'],['Petani bekerja di...','Sawah','Laut','Kantor'],
+['Kita membeli sayur di...','Pasar','Sekolah','Masjid'],['Rumah adat Banjar yang terkenal...','Bubungan Tinggi','Joglo','Gadang'],
+['Hari Kemerdekaan Indonesia...','17 Agustus','1 Juni','10 November'],['Gunung Meratus ada di pulau...','Kalimantan','Jawa','Sumatra'],
+['Pahlawan dari Kalimantan Selatan...','Pangeran Antasari','Diponegoro','Imam Bonjol'],
+['Gunung tertinggi di Indonesia...','Puncak Jaya','Merapi','Semeru'],['Suku asli Kalimantan...','Dayak','Jawa','Sunda'],
+['Lambang negara Indonesia...','Garuda','Elang','Singa'],['Pulau terbesar di Indonesia...','Kalimantan','Jawa','Bali'],
+['Presiden pertama Indonesia...','Soekarno','Soeharto','Habibie'],['Mata uang Indonesia...','Rupiah','Ringgit','Dolar'],
+['Ibu kota Kalimantan Selatan sekarang...','Banjarbaru','Banjarmasin','Martapura'],
+['Selat yang memisahkan Jawa dan Sumatra...','Sunda','Malaka','Makassar'],['Peta kecil yang menunjukkan lokasi disebut...','Denah','Globe','Atlas'],
+['Kerajaan Hindu tertua di Indonesia...','Kutai','Majapahit','Sriwijaya'],
+['Kerajaan Buddha terbesar di Indonesia...','Sriwijaya','Kutai','Demak'],
+['Perang Banjar dipimpin oleh...','Pangeran Antasari','Sultan Agung','Tuanku Imam Bonjol'],
+['Garis khayal yang membagi bumi utara dan selatan...','Khatulistiwa','Bujur','Lintang'],
+['Negara ASEAN yang berbatasan darat dengan Kalimantan...','Malaysia','Singapura','Thailand'],
+['Sumber daya alam yang tidak dapat diperbarui...','Minyak bumi','Air','Hutan'],
+['Proklamasi kemerdekaan dibacakan di...','Jakarta','Bandung','Yogyakarta'],
+['Tokoh yang mengetik naskah proklamasi...','Sayuti Melik','Sukarni','Chaerul Saleh'],
+['Benua terbesar di dunia...','Asia','Afrika','Amerika'],['Samudra terluas di dunia...','Pasifik','Atlantik','Hindia']],
+pai:[
+['Rukun Islam ada berapa?','5','4','6'],['Kitab suci umat Islam...','Al-Quran','Injil','Taurat'],
+['Nabi terakhir adalah...','Muhammad SAW','Isa AS','Musa AS'],['Sholat wajib sehari semalam...','5 waktu','3 waktu','7 waktu'],
+['Sebelum sholat kita harus...','Wudu','Makan','Tidur'],['Kita berdoa kepada...','Allah','Malaikat','Nabi'],
+['Surat Al-Fatihah artinya...','Pembuka','Penutup','Kemenangan'],['Bulan puasa adalah bulan...','Ramadan','Syawal','Muharam'],
+['Tempat ibadah umat Islam...','Masjid','Gereja','Pura'],['Ucapan saat bertemu sesama muslim...','Assalamualaikum','Selamat pagi','Halo'],
+['Surat pertama dalam Al-Quran...','Al-Fatihah','Al-Baqarah','Yasin'],['Malaikat penyampai wahyu...','Jibril','Mikail','Israfil'],
+['Kota kelahiran Nabi Muhammad SAW...','Makkah','Madinah','Thaif'],['Rukun iman ada berapa?','6','5','7'],
+['Sholat Jumat dilakukan hari...','Jumat','Sabtu','Minggu'],['Zakat fitrah dibayar sebelum...','Idul Fitri','Idul Adha','Ramadan'],
+['Asmaul Husna Ar-Rahman artinya...','Maha Pengasih','Maha Kuasa','Maha Melihat'],
+['Nabi yang membuat bahtera besar...','Nuh AS','Hud AS','Saleh AS'],['Sholat Subuh ada ... rakaat.','2','3','4'],
+['Malaikat pencatat amal baik...','Raqib','Atid','Munkar'],
+['Hukum bacaan nun mati bertemu huruf ba disebut...','Iqlab','Idgham','Ikhfa'],
+['Surat terpanjang dalam Al-Quran...','Al-Baqarah','Ali Imran','An-Nisa'],
+['Peristiwa turunnya Al-Quran disebut...','Nuzulul Quran','Isra Miraj','Hijrah'],
+['Nabi yang menerima kitab Taurat...','Musa AS','Daud AS','Isa AS'],
+['Malaikat peniup sangkakala...','Israfil','Izrail','Ridwan'],['Hari kiamat termasuk rukun iman ke...','5','4','6'],
+['Zakat mal dikeluarkan jika harta mencapai...','Nisab','Haul saja','Setiap hari'],
+['Khalifah pertama setelah Nabi wafat...','Abu Bakar','Umar bin Khattab','Ali bin Abi Thalib'],
+['Puasa Ramadan hukumnya...','Wajib','Sunah','Mubah'],['Sifat wajib Allah ada...','20','13','99']],
+inggris:[
+['Bahasa Inggrisnya KUCING...','Cat','Dog','Bird'],['Bahasa Inggrisnya MERAH...','Red','Blue','Green'],
+['One, two, three, ...','Four','Five','Six'],['Bahasa Inggrisnya BUKU...','Book','Pen','Bag'],
+['Good morning artinya...','Selamat pagi','Selamat malam','Sampai jumpa'],['Bahasa Inggrisnya IKAN...','Fish','Frog','Duck'],
+['Bahasa Inggrisnya IBU...','Mother','Father','Sister'],['Bahasa Inggrisnya SATU...','One','Two','Ten'],
+['Warna langit bahasa Inggrisnya...','Blue','Red','Yellow'],['Bahasa Inggrisnya AIR...','Water','Milk','Rice'],
+['Bahasa Inggrisnya SEKOLAH...','School','House','Market'],['Thank you artinya...','Terima kasih','Maaf','Tolong'],
+['Bahasa Inggrisnya MATAHARI...','Sun','Moon','Star'],['I am a student artinya...','Saya seorang siswa','Saya guru','Saya dokter'],
+['Bahasa Inggrisnya BESAR...','Big','Small','Long'],['What is your name? artinya...','Siapa namamu?','Di mana rumahmu?','Berapa umurmu?'],
+['Bahasa Inggrisnya HARI SENIN...','Monday','Sunday','Friday'],['She is my friend artinya...','Dia temanku','Dia ibuku','Dia guruku'],
+['Bahasa Inggrisnya MEMBACA...','Read','Write','Run'],['How many artinya...','Berapa banyak','Berapa harga','Di mana'],
+['Bahasa Inggrisnya PERPUSTAKAAN...','Library','Classroom','Canteen'],
+['He ... to school every day.','Goes','Go','Going'],['Past tense dari "go" adalah...','Went','Goed','Gone to'],
+['Bahasa Inggrisnya KEMARIN...','Yesterday','Tomorrow','Today'],
+['I have ... apple.','An','A','The many'],['Lawan kata "hot" adalah...','Cold','Warm','Dry'],
+['Bahasa Inggrisnya MENULIS SURAT...','Write a letter','Read a letter','Send money'],
+['Where do you live? artinya...','Di mana kamu tinggal?','Kapan kamu lahir?','Apa hobimu?'],
+['Bentuk jamak dari "child" adalah...','Children','Childs','Childes'],
+['Bahasa Inggrisnya BERANI...','Brave','Afraid','Tired']],
+ppkn:[
+['Lambang sila pertama Pancasila...','Bintang','Rantai','Pohon beringin'],['Warna bendera Indonesia...','Merah putih','Merah biru','Putih hijau'],
+['Lagu kebangsaan Indonesia...','Indonesia Raya','Garuda Pancasila','Maju Tak Gentar'],
+['Di sekolah kita harus...','Tertib','Berkelahi','Berisik'],['Pancasila ada berapa sila?','5','4','6'],
+['Kita berdoa sebelum belajar termasuk sila ke...','1','2','3'],['Membantu teman yang jatuh termasuk sikap...','Tolong-menolong','Sombong','Acuh'],
+['Ketua kelas dipilih dengan cara...','Musyawarah','Bertengkar','Undian hadiah'],
+['Antre saat membeli makanan menunjukkan sikap...','Disiplin','Boros','Malas'],
+['Sampah harus dibuang di...','Tempat sampah','Sungai','Halaman'],
+['Bunyi sila kedua...','Kemanusiaan yang adil dan beradab','Ketuhanan Yang Maha Esa','Persatuan Indonesia'],
+['Sila ketiga dilambangkan...','Pohon beringin','Banteng','Padi dan kapas'],
+['Gotong royong artinya...','Bekerja sama','Bekerja sendiri','Bermain bersama'],
+['Hak anak di sekolah adalah...','Belajar','Mengganggu teman','Merusak buku'],
+['Kepala banteng lambang sila ke...','4','3','5'],['Musyawarah untuk mencapai...','Mufakat','Kemenangan','Hadiah'],
+['Kewajiban siswa di rumah...','Membantu orang tua','Bermain terus','Menonton TV'],
+['Sila kelima berbunyi...','Keadilan sosial bagi seluruh rakyat Indonesia','Persatuan Indonesia','Ketuhanan Yang Maha Esa'],
+['Rantai emas lambang sila ke...','2','1','4'],['Contoh sikap sila ketiga...','Cinta tanah air','Berdoa','Berbagi makanan'],
+['Dasar negara Indonesia adalah...','Pancasila','UUD 1945','Bhinneka Tunggal Ika'],
+['Semboyan Bhinneka Tunggal Ika artinya...','Berbeda-beda tetapi tetap satu','Bersatu kita teguh','Maju tak gentar'],
+['UUD 1945 disahkan tanggal...','18 Agustus 1945','17 Agustus 1945','1 Juni 1945'],
+['Lembaga yang membuat undang-undang bersama presiden...','DPR','Mahkamah Agung','BPK'],
+['Hak asasi manusia disingkat...','HAM','HUKUM','HAKI'],['Pemilu di Indonesia diadakan setiap ... tahun.','5','4','6'],
+['Sikap menghargai perbedaan agama disebut...','Toleransi','Diskriminasi','Fanatik'],
+['Kepala negara Indonesia adalah...','Presiden','Perdana Menteri','Raja'],
+['Sila keempat dipimpin oleh hikmat kebijaksanaan dalam...','Permusyawaratan perwakilan','Keadilan sosial','Persatuan'],
+['Wilayah Indonesia dari Sabang sampai...','Merauke','Bali','Papua saja']]};
+let AC=null,master=null,musikOn=true,volume=.8,timerMusik=null,langkah=0,suasana='menu';
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=volume;master.connect(AC.destination);}if(AC.state==='suspended')AC.resume();}
+function nada(f,dur=.2,type='triangle',vol=.14,delay=0,ke=null){try{audio();let t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(ke)o.frequency.exponentialRampToValueAtTime(ke,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+function noise(dur=.3,vol=.2,delay=0,ff=900){try{audio();let t=AC.currentTime+delay,len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);let s=AC.createBufferSource();s.buffer=buf;let f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=ff;let g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);s.start(t);}catch(e){}}
+const melodi=[523,0,659,784,0,659,880,784,659,0,587,659,523,0,0,0,440,0,523,659,0,587,659,784,880,0,784,659,587,0,523,0];
+const bass=[131,196,220,175];
+function putarLangkah(){if(!musikOn||pause)return;let i=langkah%32,bar=Math.floor(i/8);
+ if(melodi[i])nada(melodi[i],.24,'triangle',.1);
+ if(i%8===0)nada(bass[bar],.9,'sine',.15);
+ if(i%8===4)nada(bass[bar]*1.5,.5,'sine',.08);
+ if(suasana==='main'){if(i%2===0)noise(.05,.03,0,5000);if(i%8===4)noise(.1,.07,0,1600);}
+ langkah++;}
+function mulaiMusik(s){suasana=s;audio();clearInterval(timerMusik);timerMusik=setInterval(putarLangkah,s==='menu'?300:235);}
+function toggleMusik(){musikOn=!musikOn;$('btnMusik').innerText=musikOn?'🎵 ON':'🔇 OFF';if(musikOn)mulaiMusik(suasana);else clearInterval(timerMusik);}
+function aturVolume(v){volume=v/100;if(master)master.gain.value=volume;}
+function bunyiKlik(){nada(720+Math.random()*220,.07,'sine',.06);}
+function bunyiDayung(){noise(.28,.16,0,1100);nada(300,.25,'sine',.1,0,140);[784,1046].forEach((f,i)=>nada(f,.16,'triangle',.1,.06+i*.07));}
+function bunyiSalah(){nada(220,.16,'square',.07);nada(185,.22,'square',.07,.14);}
+function bunyiMenang(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>nada(f,.35,'triangle',.16,i*.16));}
+function bunyiKalah(){[392,370,349,311].forEach((f,i)=>nada(f,.35,'triangle',.13,i*.22));}
+[1,2,3,4,5,6].forEach(k=>{let b=document.createElement('button');b.innerText='Kelas '+k;
+ b.style.background=['#06d6a0','#00b4d8','#4361ee','#8338ec','#ff006e','#fb5607'][k-1];
+ if(k===kelas)b.className='aktif';
+ b.onclick=()=>pilih('kelas',k,b);$('kelasPilih').appendChild(b);});
+function pilih(jenis,nilai,el){bunyiKlik();
+ if(jenis==='pelajaran')pelajaran=nilai;if(jenis==='kelas')kelas=nilai;if(jenis==='kesulitan')kesulitan=nilai;
+ el.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('aktif'));el.classList.add('aktif');updateKet();}
+function pilihMode(m,el){bunyiKlik();mode=m;document.querySelectorAll('.kartu').forEach(b=>b.classList.remove('aktif'));el.classList.add('aktif');updateKet();}
+function updateKet(){let nama=ambilNamaAkun();
+ $('ket').innerText=(mode==='sekolah'?'🏫 Mode Sekolah, 2 anak 1 TV, anonim tanpa koin':
+  '🤖 Mode Online lawan Komputer, bayar '+BIAYA+' 🪙, menang dapat '+HADIAH_MENANG+' 🪙'+
+  (nama?', perahumu bernama '+nama:''))+
+ ' • '+namaPel[pelajaran]+' • Kelas '+kelas+' • '+kesulitan.toUpperCase();}
+function soalMatematika(){let a,b,op,hasil;
+ if(kelas===1){op=r(2);a=1+r(9);b=1+r(9);if(op&&b>a)[a,b]=[b,a];hasil=op?a-b:a+b;}
+ else if(kelas===2){op=r(2);a=5+r(45);b=3+r(30);if(op&&b>a)[a,b]=[b,a];hasil=op?a-b:a+b;}
+ else if(kelas===3){op=r(3);if(op<2){a=10+r(80);b=10+r(60);if(op&&b>a)[a,b]=[b,a];hasil=op?a-b:a+b;}else{a=2+r(8);b=2+r(8);hasil=a*b;op=2;}}
+ else if(kelas===4){op=r(4);if(op<2){a=50+r(400);b=30+r(300);if(op&&b>a)[a,b]=[b,a];hasil=op?a-b:a+b;}
+  else if(op===2){a=11+r(20);b=2+r(8);hasil=a*b;}else{b=2+r(8);hasil=3+r(20);a=b*hasil;}}
+ else{op=r(4);if(op<2){a=100+r(800);b=50+r(600);if(op&&b>a)[a,b]=[b,a];hasil=op?a-b:a+b;}
+  else if(op===2){a=12+r(40);b=3+r(9);hasil=a*b;}else{b=3+r(9);hasil=11+r(40);a=b*hasil;}}
+ let tanda=['+','-','x',':'][op];
+ let salah1=hasil+1+r(5),salah2=Math.max(0,hasil-1-r(5));if(salah2===hasil)salah2=hasil+7;
+ return['🔢 '+a+' '+tanda+' '+b+' = ?',String(hasil),String(salah1),String(salah2)];}
+/* Soal diambil seperti kartu: diacak, tidak diulang sampai habis */
+function ambilSoal(){let pel=pelajaran;
+ if(pel==='campuran')pel=['matematika','indonesia','ipa','ips','pai','inggris','ppkn'][r(7)];
+ if(pel==='matematika')return soalMatematika();
+ let kelompok=kelas<=2?0:kelas<=4?1:2;
+ let kunci=pel+'-'+kelompok;
+ if(!dek[kunci]||!dek[kunci].length)
+  dek[kunci]=bank[pel].slice(kelompok*10,kelompok*10+10).slice().sort(()=>Math.random()-.5);
+ return dek[kunci].pop();}
+function buatPanel(){
+ $('panelSoal').innerHTML='';
+ let namaAkun=ambilNamaAkun();
+ pemain=[0,1].map(i=>({
+  nama:mode==='sekolah'?'PEMAIN '+(i+1):(i?'KOMPUTER':(namaAkun||'TAMU')),
+  posisi:0,benar:0,salah:0,terkunci:false,soal:null}));
+ pemain.forEach((p,i)=>{
+  if(mode==='komputer'&&i===1)return;
+  let d=document.createElement('div');d.className='panel p'+(i+1);d.id='panel'+i;
+  d.innerHTML='<div class="namaPanel">'+(i?'🔴':'🔵')+' '+p.nama+'</div><div class="soal" id="soal'+i+'"></div><div class="jawaban" id="jawab'+i+'"></div>';
+  $('panelSoal').appendChild(d);});
+ let o=akunObj();
+ $('anak1').innerText=(mode==='komputer'&&namaAkun&&o.pakaiAnak)?o.pakaiAnak:'🧒';
+ $('layar1').innerText=(mode==='komputer'&&namaAkun&&o.pakaiLayar)?o.pakaiLayar:'⛵';
+ $('anak2').innerText=mode==='komputer'?'🤖':'👧';
+ $('nama1').innerText='🔵 '+pemain[0].nama;
+ $('nama2').innerText='🔴 '+pemain[1].nama;
+}
+function tampilSoal(i){let p=pemain[i];p.soal=ambilSoal();
+ let pilihan=[p.soal[1],p.soal[2],p.soal[3]].sort(()=>Math.random()-.5);
+ $('soal'+i).innerText=p.soal[0];
+ let wadah=$('jawab'+i);wadah.innerHTML='';
+ pilihan.forEach(j=>{let b=document.createElement('button');b.innerText=j;
+  b.onclick=()=>jawab(i,j,b);wadah.appendChild(b);});}
+function gambarPerahu(){pemain.forEach((p,i)=>{
+ $('perahu'+(i+1)).style.left=(1+p.posisi*.72)+'%';});
+ let koin=jenisMain==='akun'?' • 🪙 '+catatanAkun().koinGame:'';
+ $('infoBar').innerText=namaPel[pelajaran]+' • Kelas '+kelas+' • 🔵 '+pemain[0].nama+' '+pemain[0].benar+' • 🔴 '+pemain[1].nama+' '+pemain[1].benar+koin;}
+function efek(i,teks,warna){let e=document.createElement('div');e.className='efek';e.innerText=teks;e.style.color=warna;
+ e.style.left=(4+pemain[i].posisi*.72)+'%';e.style.bottom=i?'24%':'41%';$('arena').appendChild(e);
+ setTimeout(()=>e.remove(),1100);}
+function maju(i){let p=pemain[i];p.posisi=Math.min(100,p.posisi+11);gambarPerahu();
+ if(p.posisi>=100)selesai(i);}
+function jawab(i,j,btn){if(!main||pause)return;let p=pemain[i];if(p.terkunci)return;
+ if(j===p.soal[1]){p.benar++;btn.classList.add('benar');bunyiDayung();
+  efek(i,'💦 Maju!','#16a34a');
+  $('pesan').innerText=(i?'🔴':'🔵')+' '+p.nama+' benar! '+pujian[r(pujian.length)];
+  p.terkunci=true;setTimeout(()=>{p.terkunci=false;if(main)tampilSoal(i);},650);maju(i);}
+ else{p.salah++;btn.classList.add('salah');bunyiSalah();
+  efek(i,'😅 Salah!','#ef4444');
+  $('pesan').innerText=(i?'🔴':'🔵')+' '+p.nama+' salah, perahu berhenti sebentar!';
+  p.terkunci=true;$('panel'+i).classList.add('terkunci');
+  setTimeout(()=>{p.terkunci=false;$('panel'+i).classList.remove('terkunci');if(main)tampilSoal(i);},1600);}
+ gambarPerahu();}
+function gerakBot(){if(!main||pause)return;let p=pemain[1],d=dataSulit[kesulitan];
+ if(Math.random()<d.benar){p.benar++;bunyiDayung();efek(1,'🤖 Maju!','#0077b6');
+  $('pesan').innerText='🤖 Komputer menjawab benar, perahunya maju! Ayo kejar, '+pemain[0].nama+'!';maju(1);}
+ else{p.salah++;efek(1,'🤖 Salah!','#ef4444');
+  $('pesan').innerText='🤖 Komputer salah! Kesempatanmu, '+pemain[0].nama+'!';}
+ gambarPerahu();
+ if(main)timerBot=setTimeout(gerakBot,d.jeda*(0.75+Math.random()*.6));}
+function confetti(){['🎉','⭐','⛵','🎊','✨'].forEach(e=>{for(let j=0;j<6;j++){let s=document.createElement('div');
+ s.className='confetti';s.innerText=e;s.style.left=Math.random()*100+'vw';
+ s.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3200);}});}
+function selesai(i){if(!main)return;main=false;clearTimeout(timerBot);
+ let menang=pemain[i],detik=Math.round((Date.now()-waktuMulai)/1000),tambahan='';
+ if(mode==='sekolah'){
+  bunyiMenang();confetti();
+  tambahan=' 👤 Mau namamu tampil di perahu? Daftar akun di beranda!';}
+ else if(jenisMain==='tamu'){
+  if(i===0){bunyiMenang();confetti();
+   tambahan=' 🎁 Kamu menang '+HADIAH_MENANG+' 🪙, tapi koinnya kembali ke game. Daftar akun di beranda biar koinmu tersimpan!';}
+  else{bunyiKalah();
+   $('pesan').innerText='🤖 Komputer menang! Kamu benar '+pemain[0].benar+' soal. Ayo coba lagi!';}}
+ else if(i===1){bunyiKalah();
+  let c=catatanAkun();c.koinGame+=HADIAH_KALAH;simpanCatatan(c);
+  $('pesan').innerText='🤖 Komputer menang! '+pemain[0].nama+' benar '+pemain[0].benar+' soal. Dapat hiburan +'+HADIAH_KALAH+' 🪙, koinmu sekarang '+c.koinGame+'. Ayo coba lagi!';}
+ if(mode==='komputer'&&jenisMain==='akun'&&i===0){bunyiMenang();confetti();
+  let c=catatanAkun();c.menang++;c.bintang+=pemain[0].benar;c.koinGame+=HADIAH_MENANG;
+  if(!c.rekor||detik<c.rekor)c.rekor=detik;simpanCatatan(c);
+  tambahan=' 🪙 +'+HADIAH_MENANG+' Koin Game masuk akunmu, sekarang '+c.koinGame+'! ⭐ +'+pemain[0].benar+' bintang.';}
+ if(!(mode==='komputer'&&i===1))
+  $('pesan').innerText='🏆 '+(i?'🔴':'🔵')+' '+menang.nama+' MENANG! Benar '+menang.benar+' soal, waktu '+detik+' detik! 🎉'+tambahan;
+ let o=$('overlay');o.style.display='flex';o.style.fontSize='46px';
+ o.innerText='🏆\n'+menang.nama+'\nMENANG!';
+ setTimeout(()=>o.style.display='none',2600);tampilAkun();}
+function keGame(){audio();if(!siapkanKoin())return;
+ $('menuScreen').style.display='none';$('gameScreen').style.display='flex';
+ buatPanel();gambarPerahu();hitungMundur(mulai);}
+function ulang(){if(main&&!confirm('Ulang balapan? Biaya main dibayar lagi.'))return;
+ main=false;clearTimeout(timerBot);
+ if(!siapkanKoin()){keMenu();return;}
+ buatPanel();gambarPerahu();hitungMundur(mulai);}
+function hitungMundur(cb){let n=3;const o=$('overlay');o.style.display='flex';o.style.fontSize='84px';
+ (function tick(){o.innerText=n>0?n:'GO! ⛵';nada(n===0?1046:659,.25,'square',.1);
+  if(n<0){o.style.display='none';cb();return;}n--;setTimeout(tick,650);})();}
+function mulai(){pause=false;$('btnPause').innerText='⏸️';clearTimeout(timerBot);
+ buatPanel();main=true;waktuMulai=Date.now();
+ tampilSoal(0);if(mode==='sekolah')tampilSoal(1);
+ gambarPerahu();if(musikOn)mulaiMusik('main');
+ $('pesan').innerText=mode==='sekolah'?'🏫 Jawab benar, perahumu maju! Siapa sampai finis duluan?':
+  '🪙 Bayar '+BIAYA+' 🪙, menang dapat '+HADIAH_MENANG+' 🪙. Ayo '+pemain[0].nama+', lawan Komputer!';
+ if(mode==='komputer')timerBot=setTimeout(gerakBot,dataSulit[kesulitan].jeda);}
+function keMenu(){main=false;clearTimeout(timerBot);
+ $('gameScreen').style.display='none';$('menuScreen').style.display='flex';tampilAkun();
+ if(musikOn)mulaiMusik('menu');}
+function togglePause(){if(!main)return;pause=!pause;bunyiKlik();
+ $('btnPause').innerText=pause?'▶️':'⏸️';
+ const o=$('overlay');o.style.display=pause?'flex':'none';o.style.fontSize='44px';o.innerText='⏸️ PAUSE';}
+tampilAkun();
+document.addEventListener('pointerdown',()=>{audio();if(musikOn&&!timerMusik)mulaiMusik(suasana);},{once:true});
+</script></body></html>
