@@ -64,17 +64,26 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
 .tombolGame.ular{background:linear-gradient(135deg,#a855f7,#ec4899);animation-delay:-2s}
 .tombolGame .ikon{display:block;font-size:56px;margin-bottom:6px;animation:melayang 2.4s ease-in-out infinite}
 .tombolGame small{display:block;font-size:14px;font-weight:normal;margin-top:4px}
-#cerita{position:fixed;inset:0;z-index:10;background:linear-gradient(135deg,#fef3c7,#fde68a,#fbcfe8,#bfdbfe);background-size:400% 400%;animation:latarBunglon 14s ease infinite}
+#cerita{position:fixed;inset:0;z-index:10;background:linear-gradient(160deg,#bae6fd,#bbf7d0,#fef9c3,#fed7aa,#fbcfe8,#ddd6fe,#bae6fd);background-size:400% 400%;animation:latarBunglon 22s ease infinite}
 #cerita h2{font-size:38px;text-align:center;color:#ea580c;text-shadow:2px 2px #fff;margin:12px 0 4px}
-.lembarCerita{max-width:920px;margin:0 auto}
+.lembarCerita{max-width:920px;margin:0 auto;position:relative}
+.hiasCerita{font-size:34px;text-align:center;letter-spacing:14px;margin:2px 0;animation:melayang 3s ease-in-out infinite}
 .tombolCerita{display:block;width:100%;margin:16px 0;padding:24px 10px;border:4px solid #fff;border-radius:26px;color:#fff;font-size:26px;font-weight:bold;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.2);text-shadow:1px 1px 2px rgba(0,0,0,.35);background:linear-gradient(135deg,#f59e0b,#ef4444);animation:bunglon 9s linear infinite}
+.tombolCerita.junjung{background:linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899);animation-delay:-4s}
 .tombolCerita .ikon{display:block;font-size:56px;margin-bottom:6px;animation:melayang 2.4s ease-in-out infinite}
 .tombolCerita small{display:block;font-size:14px;font-weight:normal;margin-top:4px}
 #lembarBaca{display:none}
-#isiCerita{background:rgba(255,255,255,.96);border-radius:22px;padding:24px 30px;margin:14px 0;box-shadow:0 6px 16px rgba(0,0,0,.18)}
-#isiCerita h3{text-align:center;color:#ea580c;font-size:28px;margin:2px 0 14px}
-#suaraCerita{width:100%}
-#teksCerita{white-space:pre-wrap;font-size:20px;line-height:1.8;color:#333;margin-top:16px}
+#isiCerita{background:linear-gradient(180deg,#fffdf5,#fff7ed,#fdf2f8,#eff6ff);border:6px solid transparent;border-radius:28px;padding:26px 32px;margin:14px 0;
+ background-clip:padding-box;box-shadow:0 0 0 6px #f9a8d4,0 0 0 12px #93c5fd,0 14px 30px rgba(90,60,140,.3)}
+#isiCerita h3{text-align:center;font-size:30px;margin:2px 0 6px;
+ background:linear-gradient(90deg,#f97316,#ec4899,#8b5cf6,#0284c7,#16a34a);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.bagianCerita{margin-top:22px}
+.bagianCerita h4{display:inline-block;color:#fff;font-size:19px;margin:0 0 10px;padding:7px 20px;border-radius:999px;
+ background:linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.bagianCerita audio{width:100%}
+.teksCerita{white-space:pre-wrap;font-size:20px;line-height:1.85;color:#374151;margin-top:14px}
+.pemisahCerita{text-align:center;font-size:24px;letter-spacing:10px;margin:26px 0 0}
 </style>
 </head>
 <body>
@@ -173,13 +182,17 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
   <div class="halaman" id="cerita">
     <div class="lembarCerita" id="daftarCerita">
       <button class="kembali" onclick="tutupCerita()">← Kembali</button>
+      <div class="hiasCerita">🌈☁️⭐🌸</div>
       <h2>🐢 Cerita 🦎</h2>
       <p class="subBelajar">Dengarkan yuk, sambil membaca ceritanya! 🎧</p>
-      <button class="tombolCerita" onclick="bukaCerita('Palui 1','palui-1.mp3','palui-1.txt')"><span class="ikon">📖</span>Palui 1<small>Si Palui Tulak Ka Pasar Tarapung</small></button>
+      <button class="tombolCerita" onclick="bukaCerita('Palui 1',[['','palui-1.mp3','palui-1.txt']])"><span class="ikon">📖</span>Palui 1<small>Si Palui Tulak Ka Pasar Tarapung</small></button>
+      <button class="tombolCerita junjung" onclick="bukaCerita('Putri Junjung Buih',[['Bagian 1','junjung-buih-1.mp3','junjung-buih-1.txt'],['Bagian 2','junjung-buih-2.mp3','junjung-buih-2.txt']])"><span class="ikon">👑</span>Putri Junjung Buih<small>Satu cerita, dua bagian</small></button>
     </div>
     <div class="lembarCerita" id="lembarBaca">
       <button class="kembali" onclick="kembaliDaftar()">← Kembali</button>
-      <div id="isiCerita"><h3 id="judulCerita"></h3><audio id="suaraCerita" controls></audio><div id="teksCerita">Memuat cerita...</div></div>
+      <div class="hiasCerita">🌈☁️⭐🌸</div>
+      <div id="isiCerita"></div>
+      <div class="hiasCerita">🌸⭐☁️🌈</div>
     </div>
   </div>
   <div class="halaman" id="peringkat"><h2>🏆 Peringkat</h2><p>Peringkat di sini, Pak.</p><button class="kembali" onclick="tutup()">← Kembali</button></div>
@@ -224,21 +237,31 @@ function bukaSawah(){
 }
 function buka(id){ sinkronDariSawah(); koin = Number(localStorage.getItem('koinKai') || 0); tampilKoin(); tutup(); document.getElementById(id).style.display='block'; }
 function tutup(){ document.querySelectorAll('.halaman').forEach(h=>h.style.display='none'); }
-function bukaCerita(judul, suara, teks){
-  document.getElementById('judulCerita').textContent = judul;
-  let a = document.getElementById('suaraCerita');
-  a.src = suara;
-  let t = document.getElementById('teksCerita');
-  t.textContent = 'Memuat cerita...';
+function bukaCerita(judul, bagian){
+  let isi = document.getElementById('isiCerita');
+  isi.innerHTML = '<h3>' + judul + '</h3>';
+  bagian.forEach(function(b, i){
+    if(i > 0) isi.innerHTML += '<div class="pemisahCerita">🌸⭐🌸</div>';
+    isi.innerHTML += '<div class="bagianCerita">'
+      + (b[0] ? '<h4>🎧 ' + b[0] + '</h4>' : '')
+      + '<audio controls src="' + b[1] + '"></audio>'
+      + '<div class="teksCerita" id="teksCerita' + i + '">Memuat cerita...</div></div>';
+  });
   document.getElementById('daftarCerita').style.display = 'none';
   document.getElementById('lembarBaca').style.display = 'block';
   document.getElementById('cerita').scrollTop = 0;
-  fetch(teks).then(r=>r.text()).then(x=>{ t.textContent = x; })
-    .catch(()=>{ t.textContent = 'Teks cerita belum bisa dimuat.'; });
+  bagian.forEach(function(b, i){
+    fetch(b[2]).then(r=>r.text()).then(x=>{
+      document.getElementById('teksCerita' + i).textContent = x;
+    }).catch(()=>{
+      document.getElementById('teksCerita' + i).textContent = 'Teks cerita belum bisa dimuat.';
+    });
+  });
 }
 function berhentiCerita(){
-  let a = document.getElementById('suaraCerita');
-  a.pause(); a.removeAttribute('src'); a.load();
+  document.querySelectorAll('#isiCerita audio').forEach(function(a){
+    a.pause(); a.removeAttribute('src'); a.load();
+  });
 }
 function kembaliDaftar(){
   berhentiCerita();
