@@ -62,6 +62,7 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
 .tombolGame{display:block;width:100%;margin:16px 0;padding:24px 10px;border:4px solid #fff;border-radius:26px;color:#fff;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.2);text-shadow:1px 1px 2px rgba(0,0,0,.35);background:linear-gradient(135deg,#3b82f6,#a855f7);animation:bunglon 9s linear infinite}
 .tombolGame.sawah{background:linear-gradient(135deg,#22c55e,#15803d);animation-delay:-4.5s}
 .tombolGame.ular{background:linear-gradient(135deg,#a855f7,#ec4899);animation-delay:-2s}
+.tombolGame.congklak{background:linear-gradient(135deg,#92400e,#f59e0b,#ec4899);animation-delay:-6s}
 .tombolGame .ikon{display:block;font-size:56px;margin-bottom:6px;animation:melayang 2.4s ease-in-out infinite}
 .tombolGame small{display:block;font-size:14px;font-weight:normal;margin-top:4px}
 #cerita{position:fixed;inset:0;z-index:10;background:linear-gradient(160deg,#bae6fd,#bbf7d0,#fef9c3,#fed7aa,#fbcfe8,#ddd6fe,#bae6fd);background-size:400% 400%;animation:latarBunglon 22s ease infinite}
@@ -188,7 +189,7 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
 
   <div class="halaman" id="belajar"><button class="kembali" onclick="tutup()">← Kembali</button><h2>🌈 Belajar 🦎</h2><p class="subBelajar">Pilih kelasmu, ayo belajar sambil bermain! 🎉</p><div class="gridKelas"><button class="kartuKelas k1" onclick="location.href='kelas-1.html'"><span class="ikon">🐣</span>Kelas 1<small>Baru mulai, ayo!</small></button><button class="kartuKelas k2" onclick="location.href='kelas-2.html'"><span class="ikon">🐰</span>Kelas 2<small>Makin pintar!</small></button><button class="kartuKelas k3" onclick="location.href='kelas-3.html'"><span class="ikon">🦊</span>Kelas 3<small>Hebat sekali!</small></button><button class="kartuKelas k4" onclick="location.href='kelas-4.html'"><span class="ikon">🦁</span>Kelas 4<small>Berani dan cerdas!</small></button><button class="kartuKelas k5" onclick="location.href='kelas-5.html'"><span class="ikon">🦉</span>Kelas 5<small>Burung hantu pintar!</small></button><button class="kartuKelas k6" onclick="location.href='kelas-6.html'"><span class="ikon">🚀</span>Kelas 6<small>Siap terbang tinggi!</small></button></div></div>
 
-  <div class="halaman" id="bermain"><button class="kembali" onclick="tutup()">← Kembali</button><h2>🎮 Kuis & Game 🦎</h2><p class="subBelajar">Main sambil belajar, jawab soal, kumpulkan koin game! 🎉</p><button class="tombolGame" onclick="location.href='ludo-edukatif.html'"><span class="ikon">🎲</span>Ludo Edukatif<small>Belum punya akun tetap bisa main</small></button><button class="tombolGame sawah" onclick="bukaSawah()"><span class="ikon">🌱</span>Sawah Kai<small>Belum punya akun tetap bisa main</small></button><button class="tombolGame ular" onclick="location.href='ular-tangga.html'"><span class="ikon">🐍</span>Ular Tangga<small>Belum punya akun tetap bisa main</small></button></div>
+  <div class="halaman" id="bermain"><button class="kembali" onclick="tutup()">← Kembali</button><h2>🎮 Kuis & Game 🦎</h2><p class="subBelajar">Main sambil belajar, jawab soal, kumpulkan koin game! 🎉</p><button class="tombolGame" onclick="location.href='ludo-edukatif.html'"><span class="ikon">🎲</span>Ludo Edukatif<small>Belum punya akun tetap bisa main</small></button><button class="tombolGame sawah" onclick="bukaSawah()"><span class="ikon">🌱</span>Sawah Kai<small>Belum punya akun tetap bisa main</small></button><button class="tombolGame ular" onclick="location.href='ular-tangga.html'"><span class="ikon">🐍</span>Ular Tangga<small>Belum punya akun tetap bisa main</small></button><button class="tombolGame congklak" onclick="location.href='congklak.html'"><span class="ikon">🌴</span>Congklak<small>Belum punya akun tetap bisa main, bonus koin game</small></button></div>
 
   <div class="halaman" id="cerita">
     <div class="lembarCerita" id="daftarCerita">
@@ -222,6 +223,9 @@ body{margin:0;background:#0ea5e9;display:flex;justify-content:center}
     <button class="paket putih" onclick="bayar(100,'Rp10.000')">100 Koin - Rp10.000</button>
     <button class="paket putih" onclick="bayar(300,'Rp25.000')">300 Koin - Rp25.000</button>
     <button class="paket putih" onclick="bayar(700,'Rp50.000')">700 Koin - Rp50.000</button>
+    <p class="catatan">Tukar koin beranda jadi koin game. 1 koin beranda = 10 koin game. Koin game kada bisa ditukar balik jadi koin beranda.</p>
+    <button class="paket" onclick="tukarKoin(10)">Tukar 10 Koin Beranda → 100 Koin Game</button>
+    <button class="paket" onclick="tukarKoin(50)">Tukar 50 Koin Beranda → 500 Koin Game</button>
     <button class="kembali" onclick="tutup()">← Kembali</button>
   </div>
 </div>
@@ -232,6 +236,18 @@ let caraKonfirmasi = 'wa';
 let caraLupa = 'wa';
 function tampilKoin(){ document.getElementById('jumlahKoin').textContent = koin; }
 function tambahKoin(n){ koin += n; localStorage.setItem('koinKai', koin); tampilKoin(); alert('Koin bertambah +' + n); }
+function tukarKoin(n){
+  let a = akunMasuk();
+  if(!a){ alert('Daftar atau masuk akun dulu, biar koin game-nya tersimpan.'); return; }
+  if(koin < n){ alert('Koin beranda Pian kada cukup, top up dulu.'); return; }
+  koin -= n;
+  localStorage.setItem('koinKai', koin);
+  let kunci = 'koinGameKai_' + (a.username || a.nama);
+  let kg = Number(localStorage.getItem(kunci) || 0) + n * 10;
+  localStorage.setItem(kunci, kg);
+  tampilKoin();
+  alert('Berhasil, Koin Game Pian sekarang ' + kg);
+}
 function sinkronDariSawah(){
   let a = akunMasuk(); if(!a) return;
   try{
