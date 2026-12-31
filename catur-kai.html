@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CATUR KAI</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;text-align:center;background:#fff3d6;margin:0;padding:8px}
+h1{color:#7a3b00;margin:2px;font-size:32px}
+#info{font-size:22px;font-weight:bold;margin:6px;min-height:28px}
+#wallet{font-size:24px;font-weight:bold;background:#fff;border:3px solid #ff9800;border-radius:16px;padding:10px;margin:8px auto;max-width:520px}
+#menu button,#bar button{font-size:24px;font-weight:bold;padding:18px 24px;margin:8px;border:0;border-radius:18px;background:#ff9800;color:#fff;cursor:pointer}
+#menu button{display:block;width:min(92vw,480px);margin:12px auto}
+#bar button{font-size:19px;padding:12px 18px}
+.set{font-size:21px;font-weight:bold;background:#fff;border-radius:16px;padding:14px;margin:10px auto;max-width:520px;line-height:1.9}
+.set select{font-size:21px;font-weight:bold;padding:8px;border-radius:10px}
+.set input{width:26px;height:26px;vertical-align:middle}
+#board{width:min(96vw,calc(100vh - 210px));aspect-ratio:1;margin:auto;display:none;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:10px solid #8d5524;border-radius:12px;overflow:hidden}
+.sq{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.light{background:#f7dc9f}.dark{background:#c98a4b}
+.sel{box-shadow:inset 0 0 0 5px #00c853}
+.move::after{content:"";width:32%;height:32%;background:#00c853;border-radius:50%;opacity:.85;position:absolute}
+.cap{box-shadow:inset 0 0 0 5px #ff1744}
+.piece{width:98%;height:98%;pointer-events:none;mix-blend-mode:multiply;background-image:url('bidak-.jpg');background-size:726% 229%;background-repeat:no-repeat}
+.black{filter:brightness(.62) sepia(.6) hue-rotate(-15deg)}
+</style></head><body>
+<h1>♟️ CATUR KAI 🦁</h1>
+<div id="wallet"></div>
+<div id="menu">
+<div class="set">
+<label><input type="checkbox" id="akun" onchange="tampilKoin()"> Saya Punya Akun</label><br>
+<label><input type="checkbox" id="pakaiKoin" checked> Pakai Koin</label><br>
+Lawan Komputer:
+<select id="level">
+<option value="gampang">😊 Gampang - Modal 5, Menang 10</option>
+<option value="sedang" selected>😐 Sedang - Modal 10, Menang 25</option>
+<option value="susah">😈 Susah - Modal 20, Menang 60</option>
+</select>
+</div>
+<button onclick="start()">🤖 LAWAN KOMPUTER</button>
+<button onclick="alert('Teman Online menyusul waktu Kai Pintar sudah diupload ya')">🌐 TEMAN ONLINE</button>
+</div>
+<div id="info"></div>
+<div id="board"></div>
+<div id="bar" style="display:none">
+<button onclick="start()">🔄 MAIN LAGI</button>
+<button onclick="remis()">🤝 SERI</button>
+<button onclick="nyerah()">🏳️ MENYERAH</button>
+<button onclick="document.documentElement.requestFullscreen()">📺 LAYAR PENUH TV</button>
+<button onclick="location.reload()">🏠 MENU</button>
+</div>
+<script>
+const pos={k:'28.9% 12%',q:'50.6% 12%',r:'71.1% 12%',n:'29.8% 94%',b:'48.2% 94%',p:'73.2% 94%'};
+const val={p:100,n:320,b:330,r:500,q:900,k:20000};
+const taruhan={gampang:{modal:5,menang:10},sedang:{modal:10,menang:25},susah:{modal:20,menang:60}};
+let B,turn,sel,moves,over,level='sedang',modal=0,sudahDibayar=true;
+let koinTamu=50;
+let koinAkun=parseInt(localStorage.getItem('kaiKoinUtama')||'100');
+const punyaAkun=()=>document.getElementById('akun').checked;
+const saldo=()=>punyaAkun()?koinAkun:koinTamu;
+function ubahKoin(n){if(punyaAkun()){koinAkun+=n;localStorage.setItem('kaiKoinUtama',koinAkun)}else koinTamu+=n;tampilKoin()}
+function tampilKoin(){document.getElementById('wallet').textContent=punyaAkun()?'👛 Koin Utama Saya: '+koinAkun+' 🪙':'🎁 Pengunjung - Modal dari Game: '+koinTamu+' 🪙'}
+tampilKoin();
+function start(){
+  level=document.getElementById('level').value;modal=0;sudahDibayar=true;
+  if(document.getElementById('pakaiKoin').checked){
+    modal=taruhan[level].modal;
+    if(saldo()<modal){alert('Koin tidak cukup meta, modalnya '+modal+' koin. Main latihan tanpa koin dulu ya');return}
+    ubahKoin(-modal);sudahDibayar=false;
+  }
+  B=Array.from({length:8},()=>Array(8).fill(''));
+  const back=['r','n','b','q','k','b','n','r'];
+  back.forEach((p,i)=>{B[0][i]='b'+p;B[7][i]='w'+p;B[1][i]='bp';B[6][i]='wp'});
+  turn='w';sel=null;moves=[];over='';
+  document.getElementById('menu').style.display='none';
+  document.getElementById('board').style.display='grid';
+  document.getElementById('bar').style.display='block';
+  draw();
+}
+function selesai(hasil){
+  if(sudahDibayar)return;sudahDibayar=true;
+  if(hasil=='menang'){const h=taruhan[level].menang;ubahKoin(h);
+    over+=' +'+h+' 🪙'+(punyaAkun()?' masuk dompetmu!':' (pengunjung, koin balik ke game nanti)')}
+  if(hasil=='kalah'&&modal)over+=' Modal '+modal+' 🪙 hilang';
+  if(hasil=='seri'&&modal){ubahKoin(modal);over+=' Modal '+modal+' 🪙 balik utuh'}
+}
+function remis(){if(over)return;over='🤝 SERI!';selesai('seri');draw()}
+function nyerah(){if(over)return;over='🏳️ Kai menyerah, komputer menang';selesai('kalah');draw()}
+const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function legal(r,c,board){const col=board[r][c][0],t=board[r][c][1],out=[];
+const add=(rr,cc)=>{if(!inside(rr,cc))return false;
+if(!board[rr][cc]){out.push([rr,cc]);return true}
+if(board[rr][cc][0]!=col)out.push([rr,cc]);return false};
+if(t=='p'){const d=col=='w'?-1:1,s=col=='w'?6:1;
+if(inside(r+d,c)&&!board[r+d][c]){out.push([r+d,c]);
+if(r==s&&!board[r+2*d][c])out.push([r+2*d,c])}
+[-1,1].forEach(dc=>{const rr=r+d,cc=c+dc;
+if(inside(rr,cc)&&board[rr][cc]&&board[rr][cc][0]!=col)out.push([rr,cc])})}
+if(t=='n')[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([a,b])=>add(r+a,c+b));
+if(t=='k')for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(a||b)add(r+a,c+b);
+let dirs=[];if(t=='r'||t=='q')dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+if(t=='b'||t=='q')dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+dirs.forEach(([a,b])=>{let rr=r+a,cc=c+b;while(add(rr,cc)){rr+=a;cc+=b}});
+return out}
+function semuaGerak(board,col){let out=[];
+for(let r=0;r<8;r++)for(let c=0;c<8;c++)
+if(board[r][c]&&board[r][c][0]==col)
+legal(r,c,board).forEach(([rr,cc])=>out.push({r,c,rr,cc,
+  skor:board[rr][cc]?val[board[rr][cc][1]]:0}));
+return out.sort((a,b)=>b.skor-a.skor)}
+function jalan(board,m){const b=board.map(row=>row.slice());
+b[m.rr][m.cc]=b[m.r][m.c];b[m.r][m.c]='';
+if(b[m.rr][m.cc][1]=='p'&&(m.rr==0||m.rr==7))b[m.rr][m.cc]=b[m.rr][m.cc][0]+'q';
+return b}
+function nilai(board){let s=0;
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(!p)continue;
+let v=val[p[1]];
+if(p[1]=='p')v+=(p[0]=='b'?r:7-r)*6;              // pion maju itu bagus
+if((r==3||r==4)&&(c==3||c==4))v+=25;              // kuasai tengah
+s+=p[0]=='b'?v:-v}
+return s}
+function minimax(board,depth,alpha,beta,giliranHitam){
+  const raja={w:false,b:false};
+  board.flat().forEach(p=>{if(p&&p[1]=='k')raja[p[0]]=true});
+  if(!raja.w)return 99999; if(!raja.b)return -99999;
+  if(depth==0)return nilai(board);
+  const gerak=semuaGerak(board,giliranHitam?'b':'w');
+  if(!gerak.length)return nilai(board);
+  if(giliranHitam){let best=-Infinity;
+    for(const m of gerak){best=Math.max(best,minimax(jalan(board,m),depth-1,alpha,beta,false));
+      alpha=Math.max(alpha,best);if(beta<=alpha)break}
+    return best}
+  let best=Infinity;
+  for(const m of gerak){best=Math.min(best,minimax(jalan(board,m),depth-1,alpha,beta,true));
+    beta=Math.min(beta,best);if(beta<=alpha)break}
+  return best}
+function draw(){const el=document.getElementById('board');el.innerHTML='';
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){const d=document.createElement('div');
+d.className='sq '+((r+c)%2?'dark':'light');
+if(sel&&sel[0]==r&&sel[1]==c)d.classList.add('sel');
+if(moves.some(m=>m[0]==r&&m[1]==c))d.classList.add(B[r][c]?'cap':'move');
+if(B[r][c]){const p=document.createElement('div');
+p.className='piece'+(B[r][c][0]=='b'?' black':'');
+p.style.backgroundPosition=pos[B[r][c][1]];d.appendChild(p)}
+d.onclick=()=>click(r,c);el.appendChild(d)}
+document.getElementById('info').textContent=over||
+(turn=='w'?'Giliran Kai 🐥'+(modal?' - Modal '+modal+' 🪙, menang dapat '+taruhan[level].menang+' 🪙':' - Latihan gratis'):'Macan komputer mikir... 🦁')}
+function doMove(r1,c1,r2,c2){const target=B[r2][c2];
+B[r2][c2]=B[r1][c1];B[r1][c1]='';
+if(B[r2][c2][1]=='p'&&(r2==0||r2==7))B[r2][c2]=B[r2][c2][0]+'q';
+if(target&&target[1]=='k'){over=B[r2][c2][0]=='w'?'🏆 KAI MENANG!':'🦁 Macan komputer menang';
+  selesai(B[r2][c2][0]=='w'?'menang':'kalah')}
+turn=turn=='w'?'b':'w';sel=null;moves=[];draw();
+if(turn=='b'&&!over)setTimeout(cpu,600)}
+function cpu(){
+  const depth=level=='gampang'?1:level=='sedang'?2:3;
+  const acak=level=='gampang'?120:level=='sedang'?25:0;
+  let best=null,bestScore=-Infinity;
+  for(const m of semuaGerak(B,'b')){
+    const s=minimax(jalan(B,m),depth-1,-Infinity,Infinity,false)+Math.random()*acak;
+    if(s>bestScore){bestScore=s;best=m}
+  }
+  if(!best){over='🏆 KAI MENANG!';selesai('menang');draw();return}
+  doMove(best.r,best.c,best.rr,best.cc)}
+function click(r,c){
+  if(over||turn!='w')return;                       // giliran macan, layar dikunci
+  if(sel&&moves.some(m=>m[0]==r&&m[1]==c)){doMove(sel[0],sel[1],r,c);return}
+  if(B[r][c]&&B[r][c][0]=='w'){sel=[r,c];moves=legal(r,c,B)}  // cuma bidak terang punya Kai
+  else{sel=null;moves=[]}
+  draw()}
+</script></body></html>
